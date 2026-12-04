@@ -776,15 +776,29 @@
     }
 
     /* Keyboard Dock */
+    .native-input-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .native-input-bar input {
+      flex: 1;
+      text-transform: uppercase;
+      font-family: var(--font-tile);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-align: center;
+    }
     .arena-dock {
       position: sticky;
       bottom: max(4px, env(safe-area-inset-bottom));
       z-index: 30;
-      background: rgba(11, 15, 31, 0.9);
+      background: rgba(11, 15, 31, 0.92);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 8px 6px;
+      padding: 8px 6px 14px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -1310,6 +1324,15 @@
         <!-- Word Grid -->
         <div class="board-container" id="board-container"></div>
 
+        <!-- Native Android / Notebook Keyboard Input -->
+        <div class="native-input-bar">
+          <input type="text" id="native-guess-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+            placeholder="⌨ Telefon yoki noutbuk klaviaturasida yozing..."
+            oninput="app.onNativeGuessInput(this.value)"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); app.submitGuess(); }" />
+          <button class="btn btn-primary btn-sm" type="button" onclick="app.submitGuess()" style="min-height:42px;padding:0 13px;white-space:nowrap;" data-i18n="submitWordBtn">Tekshir ✓</button>
+        </div>
+
         <!-- Team Mode Chat -->
         <div class="team-chat-box" id="team-chat-box" style="display:none;">
           <div style="font-size:0.78rem;font-weight:700;color:var(--accent-1);" data-i18n="teamChatTitle">👥 Jamoa Strategiya Izohlari</div>
@@ -1323,7 +1346,7 @@
 
       <!-- Sticky Mobile Thumb Keyboard Dock -->
       <div class="arena-dock">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 2px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 2px;flex-wrap:wrap;">
           <div class="reactions-bar">
             <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" onclick="app.spawnReaction('🔥')">🔥</button>
             <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" onclick="app.spawnReaction('😂')">😂</button>
@@ -1331,7 +1354,10 @@
             <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" onclick="app.spawnReaction('👏')">👏</button>
             <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" onclick="app.spawnReaction('🧠')">🧠</button>
           </div>
-          <button class="btn btn-sm" style="padding:4px 9px;min-height:30px;" id="kb-script-toggle" onclick="app.toggleKeyboardScript()">⌨ LOT / КИР</button>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" id="kb-vis-toggle" onclick="app.toggleVirtualKeyboard()">⌨ Yashirish</button>
+            <button class="btn btn-sm" style="padding:4px 9px;min-height:30px;" id="kb-script-toggle" onclick="app.toggleKeyboardScript()">⌨ LOT / КИР</button>
+          </div>
         </div>
         <div class="keyboard" id="onscreen-keyboard"></div>
       </div>
@@ -1611,7 +1637,7 @@
         paidHintsLabel: '💰 Pullik ishoralar (ochish 1 urinishga teng)',
         sampleBtn: '✨ Namuna (MARADONA)', saveLockBtn: 'Saqlash va Qulflash 🔒',
         curtainReadyBtn: "Tayyorman — Taxtamni Ko'rsat 🎮", keeperPinUnlockBtn: '🔐 Boshlovchi PIN bilan ochish',
-        vaultBtn: '🔐 Seyf', teamChatTitle: '👥 Jamoa Strategiya Izohlari', sendBtn: 'Yuborish',
+        vaultBtn: '🔐 Seyf', teamChatTitle: '👥 Jamoa Strategiya Izohlari', sendBtn: 'Yuborish', submitWordBtn: 'Tekshir ✓',
         fullScoreboardBtn: "📊 To'liq Jadval", podiumTitle: '🥇 YAKUNIY PODIUM 🥇',
         podiumSub: "O'yin yakunlandi — WordDuel Arena Chempionlari!",
         playAgainBtn: "🔄 Qayta O'ynash", homeBtn: '🏠 Bosh Sahifa',
@@ -1740,7 +1766,7 @@
         paidHintsLabel: '💰 Paid Hints (Cost 1 attempt to reveal)',
         sampleBtn: '✨ Sample (MARADONA)', saveLockBtn: 'Save & Lock 🔒',
         curtainReadyBtn: "I'm Ready — Show My Board 🎮", keeperPinUnlockBtn: '🔐 Keeper PIN Unlock',
-        vaultBtn: '🔐 Vault', teamChatTitle: '👥 Team Strategy Notes', sendBtn: 'Send',
+        vaultBtn: '🔐 Vault', teamChatTitle: '👥 Team Strategy Notes', sendBtn: 'Send', submitWordBtn: 'Check ✓',
         fullScoreboardBtn: '📊 Full Scoreboard', podiumTitle: '🥇 FINAL PODIUM 🥇',
         podiumSub: 'Match Complete — Champions of WordDuel Arena!',
         playAgainBtn: '🔄 Play Again', homeBtn: '🏠 Home',
@@ -2052,7 +2078,8 @@
           botDifficulty: 'medium',
           colorBlind: false,
           highContrast: false,
-          largeText: false
+          largeText: false,
+          hideVirtualKb: false
         },
         players: [
           { id: 'p1', name: 'Islom', avatar: '👑', color: COLORS[0], score: 0, streak: 0, peekAttempts: 0, eliminated: false, team: 0 },
@@ -2231,6 +2258,13 @@
         });
 
         this.populateSelects();
+        const natInp = document.getElementById('native-guess-input');
+        if (natInp) {
+          natInp.placeholder = lang === 'uz'
+            ? "⌨ Telefon yoki noutbuk klaviaturasida yozing..."
+            : '⌨ Type with your phone or laptop keyboard...';
+        }
+        this.applyVirtualKbVisibility();
         this.renderModes();
         this.renderPaidHintToggles();
         this.renderFlagPicker(document.getElementById('flag-search')?.value || '');
@@ -2990,6 +3024,12 @@
         this.renderHintBar(board);
         this.renderBoard(board);
         this.renderKeyboard(board);
+        this.applyVirtualKbVisibility();
+        const natInp = document.getElementById('native-guess-input');
+        if (natInp) {
+          natInp.maxLength = this.state.match.vault.wordLen;
+          natInp.value = board.current || '';
+        }
         this.renderTurnQueue();
         this.startTimer();
       },
@@ -3096,6 +3136,44 @@
           }
           container.appendChild(rowEl);
         }
+        // Keep native keyboard input synced when user taps virtual keys or physical keys
+        const natInp = document.getElementById('native-guess-input');
+        if (natInp && document.activeElement !== natInp) {
+          natInp.value = board.current || '';
+        }
+      },
+
+      onNativeGuessInput(val) {
+        if (this.isAnimatingRow || this.state.screen !== 'arena') return;
+        const m = this.state.match;
+        const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+        const board = m.boards[targetId];
+        if (!board || board.solved || board.failed) return;
+
+        const len = m.vault.wordLen;
+        const letters = Array.from(val.toUpperCase()).filter(ch => /^[\p{L}]$/u.test(ch)).slice(0, len);
+        const clean = letters.join('');
+        board.current = clean;
+        const natInp = document.getElementById('native-guess-input');
+        if (natInp && natInp.value !== clean) natInp.value = clean;
+        sfx.key();
+        this.renderBoard(board);
+      },
+
+      toggleVirtualKeyboard() {
+        this.state.settings.hideVirtualKb = !this.state.settings.hideVirtualKb;
+        this.applyVirtualKbVisibility();
+        this.saveState();
+      },
+
+      applyVirtualKbVisibility() {
+        const hide = !!this.state.settings.hideVirtualKb;
+        const kb = document.getElementById('onscreen-keyboard');
+        const btn = document.getElementById('kb-vis-toggle');
+        const scriptBtn = document.getElementById('kb-script-toggle');
+        if (kb) kb.style.display = hide ? 'none' : 'flex';
+        if (scriptBtn) scriptBtn.style.display = hide ? 'none' : 'inline-flex';
+        if (btn) btn.textContent = hide ? (this.state.lang === 'uz' ? '⌨ Sayt klav.' : '⌨ Show Keys') : (this.state.lang === 'uz' ? '⌨ Yashirish' : '⌨ Hide Keys');
       },
 
       toggleKeyboardScript() {
@@ -3223,6 +3301,7 @@
       },
 
       submitGuess() {
+        if (this.isAnimatingRow) return;
         const m = this.state.match;
         const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
         const board = m.boards[targetId];
@@ -3253,6 +3332,8 @@
         board.guesses.push(board.current.toUpperCase());
         board.evals.push(ev);
         board.current = '';
+        const natInp = document.getElementById('native-guess-input');
+        if (natInp) natInp.value = '';
         board.timeMs += Math.max(500, Date.now() - this.turnStartMs);
 
         this.stopTimer();
