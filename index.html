@@ -1,0 +1,3640 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>WordDuel Arena — Ko'p o'yinchili So'z Topish O'yini</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #0b0f1f;
+      --bg-2: #1a1040;
+      --bg-3: #091833;
+      --accent-1: #00e5ff;
+      --accent-2: #ff2bd6;
+      --accent-3: #8b5cf6;
+      --glass: rgba(17, 24, 52, 0.76);
+      --glass-strong: rgba(11, 15, 34, 0.94);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --yellow: #facc15;
+      --gray: #4b5563;
+      --danger: #ef4444;
+      --tile-bg: rgba(255, 255, 255, 0.06);
+      --tile-border: rgba(255, 255, 255, 0.22);
+      --font-head: 'Orbitron', 'Poppins', system-ui, sans-serif;
+      --font-body: 'Poppins', system-ui, sans-serif;
+      --font-tile: 'Space Grotesk', 'Poppins', monospace, sans-serif;
+      --scale: 1;
+    }
+
+    body[data-theme="stadium"] {
+      --bg-1: #071b12;
+      --bg-2: #0c3522;
+      --bg-3: #082418;
+      --accent-1: #34d399;
+      --accent-2: #fbbf24;
+      --accent-3: #10b981;
+      --glass: rgba(8, 36, 24, 0.8);
+      --glass-strong: rgba(6, 26, 18, 0.95);
+    }
+    body[data-theme="darkglass"] {
+      --bg-1: #09090b;
+      --bg-2: #18181b;
+      --bg-3: #111827;
+      --accent-1: #e4e4e7;
+      --accent-2: #38bdf8;
+      --accent-3: #818cf8;
+      --glass: rgba(24, 24, 27, 0.82);
+      --glass-strong: rgba(15, 15, 18, 0.95);
+    }
+    body[data-theme="arcade"] {
+      --bg-1: #13072e;
+      --bg-2: #2b094e;
+      --bg-3: #0d0321;
+      --accent-1: #39ff14;
+      --accent-2: #ff007f;
+      --accent-3: #00f0ff;
+      --glass: rgba(28, 10, 56, 0.82);
+      --glass-strong: rgba(18, 6, 38, 0.95);
+    }
+    body[data-theme="sunset"] {
+      --bg-1: #1f0c18;
+      --bg-2: #3f1428;
+      --bg-3: #2a1215;
+      --accent-1: #fb923c;
+      --accent-2: #f43f5e;
+      --accent-3: #f59e0b;
+      --glass: rgba(45, 16, 30, 0.8);
+      --glass-strong: rgba(30, 10, 20, 0.95);
+    }
+
+    body.high-contrast {
+      --bg-1: #000000;
+      --bg-2: #000000;
+      --bg-3: #000000;
+      --glass: #0a0a0a;
+      --glass-strong: #000000;
+      --border: #ffffff;
+      --tile-border: #ffffff;
+      --text: #ffffff;
+      --muted: #e2e8f0;
+    }
+    body.large-text { --scale: 1.12; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      min-height: 100dvh;
+      background: var(--bg-1);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: calc(15px * var(--scale));
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+
+    .btn, .kb-key, .pin-key, .mini-chip, .mode-card, .flag-option, .hint-pill, .color-dot {
+      touch-action: manipulation;
+    }
+
+    /* Animated Gradient Mesh Background */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--accent-1) 20%, transparent), transparent 45%),
+        radial-gradient(circle at 85% 25%, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent 45%),
+        radial-gradient(circle at 50% 85%, color-mix(in srgb, var(--accent-3) 22%, transparent), transparent 50%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      animation: meshDrift 18s ease-in-out infinite alternate;
+    }
+    @keyframes meshDrift {
+      0% { filter: hue-rotate(0deg) saturate(1); transform: scale(1); }
+      100% { filter: hue-rotate(12deg) saturate(1.12); transform: scale(1.04); }
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      opacity: 0.28;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) scale(0.7); opacity: 0; }
+      20% { opacity: 0.35; }
+      80% { opacity: 0.25; }
+      100% { transform: translateY(-10vh) scale(1.3); opacity: 0; }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 12px calc(20px + env(safe-area-inset-bottom));
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-x: hidden;
+    }
+    .screen, .glass-card, .turn-queue, .arena-dock {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent-1) 45%, transparent);
+    }
+    .brand-title {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 0.98rem;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #fff, var(--accent-1), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: block;
+      line-height: 1.15;
+    }
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Glass Cards & Buttons */
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+    }
+    .glass-card.neon-border {
+      border-color: color-mix(in srgb, var(--accent-1) 45%, var(--border));
+      box-shadow: 0 0 28px color-mix(in srgb, var(--accent-1) 14%, transparent), 0 14px 40px rgba(0,0,0,0.45);
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-head);
+      letter-spacing: 0.02em;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-weight: 600;
+      padding: 10px 15px;
+      border-radius: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease, filter 0.18s ease;
+      font-size: 0.9rem;
+      user-select: none;
+      min-height: 40px;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.14);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 10px; min-height: 34px; }
+    .btn-lg { padding: 13px 20px; font-size: 1rem; border-radius: 15px; min-height: 48px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+      color: #04101a;
+      border: none;
+      font-weight: 800;
+      box-shadow: 0 6px 22px color-mix(in srgb, var(--accent-1) 40%, transparent);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+      filter: brightness(1.08);
+    }
+    .btn-magenta {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-3));
+      color: #fff;
+      border: none;
+      font-weight: 800;
+      box-shadow: 0 6px 22px color-mix(in srgb, var(--accent-2) 38%, transparent);
+    }
+    .btn-magenta:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-3));
+      filter: brightness(1.08);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1e1300;
+      border: none;
+      font-weight: 800;
+      box-shadow: 0 6px 22px rgba(251, 191, 36, 0.35);
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      filter: brightness(1.08);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+      border: none;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      filter: brightness(1.08);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-radius: 11px;
+      font-size: 1rem;
+    }
+
+    /* Turn Queue Bar */
+    .turn-queue {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 7px 10px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .turn-queue::-webkit-scrollbar { display: none; }
+    .queue-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid transparent;
+      white-space: nowrap;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .queue-chip.keeper {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+    }
+    .queue-chip.active-turn {
+      border-color: var(--accent-1);
+      background: color-mix(in srgb, var(--accent-1) 18%, transparent);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent-1) 30%, transparent);
+    }
+    .queue-chip.eliminated { opacity: 0.4; text-decoration: line-through; }
+    .avatar-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    /* Screens */
+    .screen { display: none; flex-direction: column; gap: 12px; animation: fadeIn 0.22s ease; }
+    .screen.active { display: flex; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero & Mode Cards */
+    .hero-banner {
+      text-align: center;
+      padding: 20px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner h1 {
+      font-size: clamp(1.35rem, 4vw, 2.35rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--accent-1), #fff, var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    .hero-banner p {
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 16px;
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .resume-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--accent-1) 14%, rgba(11,15,31,0.85));
+      border: 1px solid var(--accent-1);
+    }
+    .resume-banner.visible { display: flex; }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .mode-card {
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .mode-card:hover { transform: translateY(-2px); border-color: var(--accent-1); }
+    .mode-card.selected {
+      border-color: var(--accent-1);
+      background: color-mix(in srgb, var(--accent-1) 12%, rgba(255,255,255,0.04));
+      box-shadow: 0 0 20px color-mix(in srgb, var(--accent-1) 25%, transparent);
+    }
+    .mode-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      color: var(--accent-1);
+      font-weight: 600;
+    }
+
+    /* Form Controls */
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 0.82rem; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.36);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      min-height: 42px;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-1) 20%, transparent);
+    }
+    input[type="range"] { accent-color: var(--accent-1); width: 100%; cursor: pointer; height: 28px; }
+    .input-with-btn { display: flex; gap: 6px; align-items: center; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .grid-2 > *, .grid-3 > * { min-width: 0; overflow-wrap: break-word; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+
+    /* Player Setup Cards */
+    .player-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .player-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .emoji-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+    .mini-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: rgba(255,255,255,0.06);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .mini-chip.active {
+      border-color: var(--accent-1);
+      background: color-mix(in srgb, var(--accent-1) 25%, transparent);
+    }
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .color-dot.active { border-color: #fff; transform: scale(1.15); }
+
+    /* Spinning Wheel */
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+    .wheel-pointer {
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 24px solid var(--accent-2);
+      filter: drop-shadow(0 4px 10px rgba(255,43,214,0.7));
+      margin-bottom: -10px;
+      z-index: 2;
+    }
+    #turn-wheel-canvas {
+      max-width: min(290px, 74vw);
+      width: 100%;
+      height: auto;
+      border-radius: 50%;
+      box-shadow: 0 0 36px color-mix(in srgb, var(--accent-1) 30%, transparent);
+    }
+
+    /* Vault & Hints */
+    .vault-lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .vault-lock-badge.locked { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .vault-lock-badge.open { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+
+    .hint-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+    .hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hint-pill.paid {
+      cursor: pointer;
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.14);
+    }
+    .hint-pill.paid:hover { background: rgba(250, 204, 21, 0.24); }
+
+    .paid-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .paid-toggle-pill input { width: 16px; height: 16px; accent-color: var(--accent-1); margin: 0; }
+
+    .flag-dropdown {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
+    }
+    .flag-option {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      cursor: pointer;
+      font-size: 0.82rem;
+      border: 1px solid transparent;
+    }
+    .flag-option.active {
+      border-color: var(--accent-1);
+      background: color-mix(in srgb, var(--accent-1) 20%, transparent);
+    }
+
+    /* Game Arena Grid */
+    .arena-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .arena-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stat-pill {
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .stat-pill.timer-warn {
+      border-color: var(--danger);
+      color: #fca5a5;
+      animation: pulse 0.8s infinite;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+
+    .board-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
+      perspective: 900px;
+    }
+    .board-row {
+      display: grid;
+      gap: 5px;
+      width: 100%;
+      justify-content: center;
+    }
+    .tile {
+      width: var(--tile-size, 44px);
+      height: var(--tile-size, 44px);
+      border-radius: 9px;
+      border: 2px solid var(--tile-border);
+      background: var(--tile-bg);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-tile);
+      font-weight: 700;
+      font-size: calc(var(--tile-size, 44px) * 0.48);
+      text-transform: uppercase;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: border-color 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .tile.filled {
+      border-color: color-mix(in srgb, var(--accent-1) 75%, #fff);
+      animation: popIn 0.12s ease-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .tile.flip { animation: flipTile 0.5s ease forwards; }
+    @keyframes flipTile {
+      0% { transform: rotateX(0deg); }
+      48% { transform: rotateX(90deg); }
+      52% { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+    .tile.green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #03220f;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+    }
+    .tile.yellow {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #261e00;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.28);
+    }
+    .tile.gray {
+      background: var(--gray);
+      border-color: var(--gray);
+      color: #f1f5f9;
+    }
+    .cb-mark {
+      display: none;
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      font-size: 0.6rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    body.color-blind .cb-mark { display: block; }
+    body.color-blind .tile.green { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    body.color-blind .tile.yellow { background: #ea580c; border-color: #fb923c; color: #fff; background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.16) 4px, rgba(255,255,255,0.16) 8px); }
+
+    .shake { animation: shakeAnim 0.42s ease; }
+    @keyframes shakeAnim {
+      0%,100%{transform:translateX(0)}
+      20%{transform:translateX(-8px)}
+      40%{transform:translateX(8px)}
+      60%{transform:translateX(-6px)}
+      80%{transform:translateX(6px)}
+    }
+
+    /* Keyboard Dock */
+    .arena-dock {
+      position: sticky;
+      bottom: max(4px, env(safe-area-inset-bottom));
+      z-index: 30;
+      background: rgba(11, 15, 31, 0.9);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .keyboard {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+    .kb-key {
+      flex: 1;
+      max-width: 46px;
+      min-width: 0;
+      height: 46px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      font-family: var(--font-tile);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      user-select: none;
+      padding: 0 2px;
+      transition: transform 0.08s, background 0.18s;
+    }
+    .kb-key:active { transform: scale(0.92); background: rgba(255,255,255,0.24); }
+    .kb-key.wide { flex: 1.55; max-width: 84px; font-size: 0.78rem; }
+    .kb-key.enter-key { background: linear-gradient(135deg, var(--accent-1), var(--accent-3)); color: #04101a; border: none; font-weight: 800; }
+    .kb-key.green { background: var(--green); border-color: var(--green); color: #03220f; }
+    .kb-key.yellow { background: var(--yellow); border-color: var(--yellow); color: #261e00; }
+    .kb-key.gray { background: var(--gray); border-color: var(--gray); color: #cbd5e1; opacity: 0.68; }
+    body.color-blind .kb-key.green { background: #0284c7; color: #fff; }
+    body.color-blind .kb-key.yellow { background: #ea580c; color: #fff; }
+
+    /* Curtain & Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 16, 0.85);
+      backdrop-filter: blur(14px);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.2s ease; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .modal-card.wide { max-width: 680px; }
+
+    /* PIN Keypad */
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 4px 0; }
+    .pin-dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid var(--accent-1); background: transparent; transition: all 0.15s;
+    }
+    .pin-dot.filled { background: var(--accent-1); box-shadow: 0 0 12px var(--accent-1); }
+    .pin-pad {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+      max-width: 260px; margin: 0 auto; width: 100%;
+    }
+    .pin-key {
+      height: 54px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.09); color: var(--text);
+      font-family: var(--font-head); font-size: 1.25rem; cursor: pointer;
+    }
+    .pin-key:active { transform: scale(0.95); background: rgba(255,255,255,0.18); }
+    .red-flash { animation: redFlash 0.45s ease; }
+    @keyframes redFlash {
+      0%,100% { box-shadow: 0 24px 60px rgba(0,0,0,0.65); border-color: var(--border); }
+      50% { box-shadow: 0 0 40px rgba(239,68,68,0.8); border-color: #ef4444; }
+    }
+
+    /* Vault Animation Overlay */
+    .vault-anim {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 16px; border-radius: 16px; background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+    }
+    .vault-door {
+      width: 78px; height: 78px; border-radius: 50%; border: 4px solid var(--accent-1);
+      display: grid; place-items: center; font-size: 2rem;
+      box-shadow: 0 0 28px color-mix(in srgb, var(--accent-1) 40%, transparent);
+      transition: transform 0.6s cubic-bezier(.2,1.2,.4,1);
+    }
+    .vault-door.spin-lock { transform: rotate(360deg) scale(1.06); border-color: var(--accent-2); }
+
+    /* Scoreboard & Podium */
+    .podium {
+      display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding: 14px 4px 4px;
+    }
+    .podium-col {
+      flex: 1; max-width: 140px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0;
+    }
+    .podium-block {
+      width: 100%; border-radius: 14px 14px 6px 6px; padding: 10px 6px;
+      text-align: center; font-weight: 800; border: 1px solid var(--border);
+    }
+    .podium-1 { height: 118px; background: linear-gradient(180deg, rgba(251,191,36,0.35), rgba(251,191,36,0.1)); border-color: #fbbf24; }
+    .podium-2 { height: 90px; background: linear-gradient(180deg, rgba(148,163,184,0.32), rgba(148,163,184,0.1)); border-color: #cbd5e1; }
+    .podium-3 { height: 72px; background: linear-gradient(180deg, rgba(217,119,6,0.32), rgba(217,119,6,0.1)); border-color: #f59e0b; }
+
+    .score-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 13px; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    }
+    .badge-tag {
+      font-size: 0.72rem; padding: 3px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.1); display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: min(92vw, 420px);
+    }
+    .toast {
+      background: #0d132b;
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--accent-1);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 13px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .reactions-bar { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
+    .floating-react {
+      position: fixed; bottom: 110px; font-size: 2rem; pointer-events: none; z-index: 900;
+      animation: reactFly 1.6s ease-out forwards;
+    }
+    @keyframes reactFly {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-220px) scale(1.5); opacity: 0; }
+    }
+
+    .team-chat-box {
+      background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 14px;
+      padding: 9px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .team-chat-log {
+      max-height: 90px; overflow-y: auto; font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px;
+    }
+
+    /* Mobile-First Responsive Tuning */
+    @media (max-width: 600px) {
+      .app-shell { padding: 6px 8px calc(10px + env(safe-area-inset-bottom)); gap: 6px; }
+      .topbar { padding: 7px 9px; border-radius: 13px; }
+      .brand-logo { width: 30px; height: 30px; font-size: 16px; border-radius: 9px; }
+      .brand-sub { display: none; }
+      .brand-title { font-size: 0.88rem; }
+      .topbar-actions .btn-text { display: none; }
+      .turn-queue { padding: 5px 8px; gap: 5px; border-radius: 12px; }
+      .queue-chip { padding: 4px 8px; font-size: 0.74rem; gap: 5px; }
+      .avatar-dot { width: 20px; height: 20px; font-size: 0.8rem; }
+      .glass-card { padding: 10px; border-radius: 15px; }
+      .arena-card { padding: 8px; gap: 5px; }
+      .arena-dock { padding: 6px 4px; gap: 4px; border-radius: 13px; }
+      .board-container { gap: 4px; padding: 2px 0; }
+      .board-row { gap: 4px; }
+      .hero-banner { padding: 16px 12px; }
+      .hero-cta-row { flex-direction: column; }
+      .hero-cta-row .btn { width: 100%; }
+      .mode-grid { grid-template-columns: 1fr; gap: 8px; }
+      .player-list { grid-template-columns: 1fr; }
+      input[type="text"], input[type="password"], input[type="number"], select, textarea { font-size: 16px; }
+      #arena-hint-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+      #arena-hint-bar::-webkit-scrollbar { display: none; }
+      .kb-row { gap: 3px; }
+      .kb-key { height: 37px; font-size: 0.82rem; border-radius: 7px; }
+      .kb-key.wide { font-size: 0.7rem; }
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-card { border-radius: 22px 22px 0 0; max-height: 88dvh; padding: 16px 14px calc(18px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body data-theme="cyberpunk">
+  <div class="bg-mesh"></div>
+  <div class="particles" id="particles"></div>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand" onclick="app.goHome()">
+        <div class="brand-logo">🏆</div>
+        <div>
+          <span class="brand-title">WORDDUEL ARENA</span>
+          <span class="brand-sub" data-i18n="tagline">2–10 O'yinchi • Seyf va So'z O'yini</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <select id="lang-select" class="btn btn-sm" style="width:auto;min-height:34px;padding:4px 8px;" onchange="app.setLanguage(this.value)" aria-label="Til">
+          <option value="uz">🇺🇿 UZ</option>
+          <option value="en">🇬🇧 EN</option>
+          <option value="ru">🇷🇺 RU</option>
+          <option value="tr">🇹🇷 TR</option>
+          <option value="ar">🇸🇦 AR</option>
+        </select>
+        <button class="btn icon-btn" id="help-btn" onclick="app.openModal('help-modal')" title="Qoidalar">❓</button>
+        <button class="btn icon-btn" id="sound-toggle-btn" onclick="app.toggleSound()" title="Ovoz">🔊</button>
+        <button class="btn btn-sm" onclick="app.openModal('stats-modal')">📊 <span class="btn-text" data-i18n="stats">Statistika</span></button>
+        <button class="btn btn-sm" onclick="app.openModal('settings-modal')">⚙ <span class="btn-text" data-i18n="settings">Sozlamalar</span></button>
+      </div>
+    </header>
+
+    <!-- Turn Queue Bar -->
+    <div id="turn-queue-bar" class="turn-queue" style="display:none;"></div>
+
+    <!-- SCREEN 1: HOME / MODE SELECT -->
+    <section id="screen-home" class="screen active">
+      <div id="resume-banner" class="resume-banner">
+        <div>
+          <strong id="resume-banner-title">⏳ Faol o'yin mavjud!</strong>
+          <div style="font-size:0.8rem;color:var(--muted);" id="resume-banner-sub"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="app.resumeMatch()" data-i18n="resumeBtn">▶ Davom ettirish</button>
+          <button class="btn btn-danger btn-sm" onclick="app.resetSavedMatch()" data-i18n="discardBtn">🗑 Bekor qilish</button>
+        </div>
+      </div>
+
+      <div class="glass-card neon-border hero-banner">
+        <h1 data-i18n="heroTitle">SEYFNI YORING. TOJNI QO'LGA KIRITING.</h1>
+        <p data-i18n="heroDesc">
+          Ro'yxatdan o'tishsiz, darhol o'ynang. Har raundda Boshlovchi (Keeper) sirli so'zni 4 xonali PIN va ishoralar bilan qulflaydi — qolganlar esa ranglar yordamida uni topishga urinadi.
+        </p>
+        <div class="hero-cta-row">
+          <button class="btn btn-gold btn-lg" onclick="app.quickOpenAdmin()">🛠 <span data-i18n="btnAdmin">ADMIN SEYF</span></button>
+          <button class="btn btn-primary btn-lg" onclick="app.startSetupFromHome()">🎮 <span data-i18n="btnPlay">O'YINNI BOSHLASH</span></button>
+          <button class="btn btn-magenta btn-lg" onclick="app.openModal('online-modal')">🌐 <span data-i18n="btnOnline">ONLAYN XONA</span></button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <h2 style="font-size:1rem;" data-i18n="chooseMode">O'yin rejimini tanlang</h2>
+          <span class="badge-tag" id="selected-mode-label">Pass &amp; Play Klassik</span>
+        </div>
+        <div class="mode-grid" id="mode-grid"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: PLAYER SETUP -->
+    <section id="screen-setup" class="screen">
+      <div class="glass-card neon-border">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h2 data-i18n="playerSetupTitle">O'yinchilarni sozlash</h2>
+            <span style="color:var(--muted);font-size:0.84rem;" id="setup-mode-desc"></span>
+          </div>
+          <button class="btn btn-sm" onclick="app.showScreen('home')">← <span data-i18n="back">Orqaga</span></button>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="field-group" id="player-count-group">
+            <label class="field-label">
+              <span data-i18n="playerCount">O'yinchilar soni</span>
+              <strong id="player-count-val" style="color:var(--accent-1);">4</strong>
+            </label>
+            <input type="range" id="player-count-slider" min="2" max="10" value="4" oninput="app.setPlayerCount(this.value)" />
+          </div>
+          <div class="field-group" id="cycles-group">
+            <label class="field-label"><span data-i18n="cycles">Aylanishlar soni (har kim Keeper)</span></label>
+            <select id="cycles-select" onchange="app.state.settings.cycles = parseInt(this.value,10); app.saveState();"></select>
+          </div>
+          <div class="field-group" id="bot-diff-group" style="display:none;">
+            <label class="field-label"><span data-i18n="botDiffLabel">AI Boshlovchi darajasi</span></label>
+            <select id="bot-diff-select" onchange="app.state.settings.botDifficulty = this.value; app.saveState();"></select>
+          </div>
+        </div>
+
+        <div class="player-list" id="player-setup-list"></div>
+
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn" onclick="app.randomizePlayerDefaults()">🎲 <span data-i18n="randomizeAvatars">Tasodifiy avatarlar</span></button>
+          <button class="btn btn-primary btn-lg" onclick="app.proceedFromSetup()" data-i18n="nextWheelBtn">Keyingi: Navbat G'ildiragi 🌀</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: TURN WHEEL / ORDER -->
+    <section id="screen-wheel" class="screen">
+      <div class="glass-card neon-border">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h2 data-i18n="wheelTitle">🌀 Navbat G'ildiragi</h2>
+          <button class="btn btn-sm" onclick="app.showScreen('setup')">← <span data-i18n="back">Orqaga</span></button>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer"></div>
+            <canvas id="turn-wheel-canvas" width="300" height="300"></canvas>
+            <button class="btn btn-magenta" id="spin-wheel-btn" onclick="app.spinWheel()" data-i18n="spinWheelBtn">🌀 Aylantirib tartiblash</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <h3 style="font-size:0.92rem;" data-i18n="turnQueueHead">Navbat tartibi (👑 = Birinchi Keeper)</h3>
+            <div id="wheel-order-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+            <button class="btn btn-gold btn-lg" style="margin-top:8px;" onclick="app.beginMatch()" data-i18n="startVaultBtn">🚀 Tasdiqlash va Seyfni Ochish</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: ADMIN VAULT (THE KEEPER'S PANEL) -->
+    <section id="screen-admin" class="screen">
+      <div class="glass-card neon-border">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div>
+            <h2 data-i18n="adminTitle">🔐 Boshlovchi Seyfi (Admin)</h2>
+            <div style="font-size:0.84rem;color:var(--muted);" id="keeper-subtitle"></div>
+          </div>
+          <span class="vault-lock-badge open" id="vault-status-pill">🔓 OCHIQ</span>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Word + PIN -->
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field-group" id="secret-word-box">
+              <label class="field-label">
+                <span data-i18n="secretWordLabel">Sirli so'z (Lotin yoki Kirill, 3–15 harf)</span>
+                <strong id="secret-len-badge" style="color:var(--accent-1);">0 harf</strong>
+              </label>
+              <div class="input-with-btn">
+                <input type="text" id="secret-word-input" maxlength="15" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"
+                  placeholder="Masalan: MARADONA yoki МЕССИ" oninput="app.onSecretWordInput(this.value)" />
+                <button class="btn icon-btn" type="button" id="toggle-secret-eye" onclick="app.toggleSecretVisibility()" title="Ko'rsatish/Yashirish">👁</button>
+              </div>
+              <div style="font-size:0.75rem;color:var(--muted);" id="secret-script-hint" data-i18n="lettersOnlyHint">Faqat harflar — raqam, bo'shliq va belgilarsiz.</div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label"><span data-i18n="pinLabel">4 xonali Seyf PIN kodi (1 marta so'raladi)</span></label>
+              <div class="input-with-btn">
+                <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="keeper-pin-input" placeholder="Masalan: 4821" autocomplete="new-password" />
+                <button class="btn icon-btn" type="button" onclick="app.togglePinVisibility()" title="Ko'rsatish">👁</button>
+              </div>
+            </div>
+
+            <div class="vault-anim" id="vault-anim-box">
+              <div class="vault-door" id="vault-door-icon">🔐</div>
+              <div style="font-size:0.82rem;color:var(--muted);text-align:center;" data-i18n="vaultAnimHint">
+                "Saqlash va Qulflash" tugmasini bosing — so'z shifrlanadi va telefon topuvchilarga o'tadi.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Optional Hint Tags -->
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="grid-2" style="gap:8px;">
+              <div class="field-group">
+                <label class="field-label"><span data-i18n="hintCatLabel">🏷 Kategoriya</span></label>
+                <select id="hint-category"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label"><span data-i18n="hintPosLabel">🎯 Pozitsiya / Rol</span></label>
+                <select id="hint-position"></select>
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:8px;">
+              <div class="field-group">
+                <label class="field-label"><span data-i18n="hintClubLabel">🏟 Klub / Belgi</span></label>
+                <input type="text" id="hint-club" placeholder="Masalan: 🔵 Napoli / 🇦🇷" maxlength="24" />
+              </div>
+              <div class="field-group">
+                <label class="field-label"><span data-i18n="hintEmojiLabel">🖼 Emoji topishmoq</span></label>
+                <input type="text" id="hint-emoji" placeholder="Masalan: ⚽🇦🇷🖐" maxlength="16" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label"><span data-i18n="hintCustomLabel">📝 Maxsus matnli ishora</span></label>
+              <input type="text" id="hint-custom" placeholder='Masalan: "Xudoning qo‘li"' maxlength="60" />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">
+                <span data-i18n="hintFlagLabel">🌍 Davlat / Bayroq tanlash</span>
+                <span id="selected-flag-preview" style="color:var(--accent-1);">Tanlanmagan</span>
+              </label>
+              <input type="text" id="flag-search" placeholder="Davlat qidirish (O'zbekiston, Argentina...)" oninput="app.renderFlagPicker(this.value)" />
+              <div class="flag-dropdown" id="flag-picker"></div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label"><span data-i18n="paidHintsLabel">💰 Pullik ishoralar (ochish 1 urinishga teng)</span></label>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;" id="paid-hints-toggles"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn" onclick="app.prefillSampleWord()" data-i18n="sampleBtn">✨ Namuna (MARADONA)</button>
+          <button class="btn btn-gold btn-lg" onclick="app.saveAndLockVault()" data-i18n="saveLockBtn">Saqlash va Qulflash 🔒</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: PASS THE PHONE CURTAIN -->
+    <section id="screen-curtain" class="screen">
+      <div class="glass-card neon-border" style="text-align:center;padding:30px 16px;">
+        <div style="font-size:3.2rem;margin-bottom:8px;" id="curtain-avatar">📱</div>
+        <h2 id="curtain-title">Telefonni uzating!</h2>
+        <p style="color:var(--muted);max-width:460px;margin:8px auto 18px;" id="curtain-desc"></p>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-lg" id="curtain-ready-btn" onclick="app.revealFromCurtain()" data-i18n="curtainReadyBtn">Tayyorman — Taxtamni Ko'rsat 🎮</button>
+          <button class="btn btn-sm" onclick="app.openPinModal('unlock_vault')" data-i18n="keeperPinUnlockBtn">🔐 Boshlovchi PIN bilan ochish</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: GAME ARENA -->
+    <section id="screen-arena" class="screen">
+      <div class="glass-card neon-border arena-card">
+        <div class="arena-header">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+            <div class="avatar-dot" id="arena-player-avatar" style="width:34px;height:34px;font-size:1.1rem;"></div>
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:0.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="arena-player-name">Topuvchi</div>
+              <div style="font-size:0.74rem;color:var(--muted);" id="arena-round-meta"></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="stat-pill" id="arena-attempt-pill">Urinish 1/10</span>
+            <span class="stat-pill" id="arena-timer-pill" style="display:none;">⏱ 60s</span>
+            <button class="btn btn-sm" onclick="app.openPinModal('peek_check')" data-i18n="vaultBtn">🔐 Seyf</button>
+          </div>
+        </div>
+
+        <!-- Hint Bar -->
+        <div class="hint-tag-row" id="arena-hint-bar"></div>
+
+        <!-- Word Grid -->
+        <div class="board-container" id="board-container"></div>
+
+        <!-- Team Mode Chat -->
+        <div class="team-chat-box" id="team-chat-box" style="display:none;">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--accent-1);" data-i18n="teamChatTitle">👥 Jamoa Strategiya Izohlari</div>
+          <div class="team-chat-log" id="team-chat-log"></div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="team-chat-input" placeholder="Jamoaga ishora yozing..." onkeydown="if(event.key==='Enter') app.sendTeamNote()" />
+            <button class="btn btn-sm btn-primary" onclick="app.sendTeamNote()" data-i18n="sendBtn">Yuborish</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Mobile Thumb Keyboard Dock -->
+      <div class="arena-dock">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 2px;">
+          <div class="reactions-bar">
+            <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" onclick="app.spawnReaction('🔥')">🔥</button>
+            <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" onclick="app.spawnReaction('😂')">😂</button>
+            <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" onclick="app.spawnReaction('😱')">😱</button>
+            <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" onclick="app.spawnReaction('👏')">👏</button>
+            <button class="btn btn-sm" style="padding:4px 8px;min-height:30px;" onclick="app.spawnReaction('🧠')">🧠</button>
+          </div>
+          <button class="btn btn-sm" style="padding:4px 9px;min-height:30px;" id="kb-script-toggle" onclick="app.toggleKeyboardScript()">⌨ LOT / КИР</button>
+        </div>
+        <div class="keyboard" id="onscreen-keyboard"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 7: ROUND RESULT -->
+    <section id="screen-result" class="screen">
+      <div class="glass-card neon-border" style="text-align:center;">
+        <div style="font-size:2.8rem;" id="result-emoji">🏆</div>
+        <h2 id="result-title"></h2>
+        <p style="color:var(--muted);margin:6px 0 12px;" id="result-subtitle"></p>
+
+        <div style="display:inline-flex;gap:4px;flex-wrap:nowrap;max-width:100%;justify-content:center;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,0.35);border:1px solid var(--accent-1);margin-bottom:12px;" id="result-secret-tiles"></div>
+
+        <div id="result-ai-recap" style="font-style:italic;color:var(--accent-1);font-size:0.9rem;margin-bottom:12px;"></div>
+
+        <div id="result-points-list" style="display:flex;flex-direction:column;gap:8px;max-width:560px;margin:0 auto 14px;text-align:left;"></div>
+
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-lg" id="next-round-btn" onclick="app.nextRound()"></button>
+          <button class="btn" onclick="app.openModal('scoreboard-modal')" data-i18n="fullScoreboardBtn">📊 To'liq Jadval</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 8: FINAL PODIUM -->
+    <section id="screen-podium" class="screen">
+      <div class="glass-card neon-border" style="text-align:center;">
+        <h1 data-i18n="podiumTitle">🥇 YAKUNIY PODIUM 🥇</h1>
+        <p style="color:var(--muted);" data-i18n="podiumSub">O'yin yakunlandi — WordDuel Arena Chempionlari!</p>
+        <div class="podium" id="final-podium"></div>
+        <div id="final-standings" style="display:flex;flex-direction:column;gap:8px;max-width:580px;margin:14px auto;"></div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-primary btn-lg" onclick="app.rematch()" data-i18n="playAgainBtn">🔄 Qayta O'ynash</button>
+          <button class="btn" onclick="app.goHome()" data-i18n="homeBtn">🏠 Bosh Sahifa</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: PIN KEYPAD -->
+  <div class="modal-backdrop" id="pin-modal">
+    <div class="modal-card" id="pin-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 data-i18n="pinModalTitle">🔐 Seyf PIN Kodi</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('pin-modal')">✕</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--muted);margin:0;" id="pin-modal-msg"></p>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div id="pin-cooldown-msg" style="text-align:center;color:#fca5a5;font-size:0.85rem;font-weight:700;min-height:20px;"></div>
+      <div class="pin-pad">
+        <button class="pin-key" onclick="app.pinKey('1')">1</button>
+        <button class="pin-key" onclick="app.pinKey('2')">2</button>
+        <button class="pin-key" onclick="app.pinKey('3')">3</button>
+        <button class="pin-key" onclick="app.pinKey('4')">4</button>
+        <button class="pin-key" onclick="app.pinKey('5')">5</button>
+        <button class="pin-key" onclick="app.pinKey('6')">6</button>
+        <button class="pin-key" onclick="app.pinKey('7')">7</button>
+        <button class="pin-key" onclick="app.pinKey('8')">8</button>
+        <button class="pin-key" onclick="app.pinKey('9')">9</button>
+        <button class="pin-key" onclick="app.pinClear()">⌫</button>
+        <button class="pin-key" onclick="app.pinKey('0')">0</button>
+        <button class="pin-key" style="background:var(--accent-1);color:#04101a;font-weight:800;" onclick="app.submitPin()">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HOW TO PLAY -->
+  <div class="modal-backdrop" id="help-modal">
+    <div class="modal-card wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 data-i18n="helpTitle">❓ Qanday o'ynaladi?</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('help-modal')">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:0.88rem;line-height:1.5;" id="help-content"></div>
+      <button class="btn btn-primary" onclick="app.closeModal('help-modal')" data-i18n="gotItBtn">Tushunarli 👍</button>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 data-i18n="settingsModalTitle">⚙ Sozlamalar va Qulayliklar</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('settings-modal')">✕</button>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label class="field-label"><span data-i18n="optAttemptsLabel">Urinishlar soni</span></label>
+          <select id="opt-attempts" onchange="app.updateSetting('maxAttempts', parseInt(this.value,10))"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label"><span data-i18n="optTimerLabel">Har taxmin uchun taymer</span></label>
+          <select id="opt-timer" onchange="app.updateSetting('timerSeconds', parseInt(this.value,10))"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label"><span data-i18n="optThemeLabel">Dizayn mavzusi</span></label>
+          <select id="opt-theme" onchange="app.setTheme(this.value)"></select>
+        </div>
+        <div class="field-group">
+          <label class="field-label"><span data-i18n="optHintsLabel">Ishoralar tartibi</span></label>
+          <select id="opt-hints" onchange="app.updateSetting('hintsPolicy', this.value)"></select>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px;font-size:0.9rem;">
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="opt-hard" onchange="app.updateSetting('hardMode', this.checked)" /> <span data-i18n="optHardLabel">🔥 Qiyin rejim (topilgan yashil va sariq harflarni qayta ishlatish shart)</span></label>
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="opt-cb" onchange="app.setAccessibility('colorBlind', this.checked)" /> <span data-i18n="optCbLabel">♿ Rang ajratish qiyinligi rejimi (✓ ~ ✗ belgilari)</span></label>
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="opt-hc" onchange="app.setAccessibility('highContrast', this.checked)" /> <span data-i18n="optHcLabel">🌓 Yuqori kontrastli mavzu</span></label>
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="opt-lt" onchange="app.setAccessibility('largeText', this.checked)" /> <span data-i18n="optLtLabel">🔠 Katta matn rejimi</span></label>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-danger btn-sm" onclick="app.resetSavedMatch()" data-i18n="resetMatchBtn">🗑 Faol o'yinni tozalash</button>
+        <button class="btn btn-primary" onclick="app.closeModal('settings-modal')" data-i18n="doneBtn">Tayyor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: STATS & ACHIEVEMENTS -->
+  <div class="modal-backdrop" id="stats-modal">
+    <div class="modal-card wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 data-i18n="statsModalTitle">📊 Statistika va Yutuqlar</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('stats-modal')">✕</button>
+      </div>
+      <div id="stats-summary" class="grid-3"></div>
+      <h3 style="font-size:0.95rem;margin-top:6px;" data-i18n="achievementsHead">🏅 Yutuqlar</h3>
+      <div id="achievements-grid" class="grid-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCOREBOARD -->
+  <div class="modal-backdrop" id="scoreboard-modal">
+    <div class="modal-card wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 data-i18n="scoreboardTitle">🏆 Jonli Natijalar Jadvali</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('scoreboard-modal')">✕</button>
+      </div>
+      <div id="scoreboard-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ONLINE ROOM -->
+  <div class="modal-backdrop" id="online-modal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 data-i18n="onlineTitle">🌐 Onlayn Xona</h3>
+        <button class="btn btn-sm" onclick="app.closeModal('online-modal')">✕</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--muted);margin:0;" data-i18n="onlineDesc">
+        Ushbu bir faylli HTML versiya 100% internetsiz (lokal) ishlaydi. Shu brauzerning bir nechta tablari o'rtasida BroadcastChannel orqali xona sinxronizatsiyasini sinashingiz yoki bitta telefonda "Pass &amp; Play" rejimida o'ynashingiz mumkin!
+      </p>
+      <div class="field-group">
+        <label class="field-label"><span data-i18n="roomCodeLabel">Xona kodi (masalan: KXQF)</span></label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="room-code-input" maxlength="6" value="KXQF" style="text-transform:uppercase;font-family:var(--font-head);letter-spacing:0.15em;" />
+          <button class="btn btn-primary" onclick="app.joinLocalTabRoom()" data-i18n="connectBtn">Ulash</button>
+        </div>
+      </div>
+      <div id="online-tab-status" style="font-size:0.82rem;color:var(--accent-1);"></div>
+      <div style="font-size:0.78rem;color:var(--muted);padding:10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);" data-i18n="onlineServerNote">
+        💡 Turli telefonlardan internet orqali (serverda sirli so'zni yashirgan holda) o'ynash uchun Next.js + WebSocket/PartyKit backend ulash kerak bo'ladi.
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const STORAGE_KEY = 'wordduel_arena_state_v2';
+    const CAREER_KEY = 'wordduel_arena_career_v2';
+
+    const AVATARS = ['🦁','🐯','🦊','🐺','🦅','🐉','👑','⚽','🎯','🔥','⚡','🚀','🤖','👾','💎','🎭','🦄','🐼','🐙','🦈','🥷','🧙','🏆','🌟'];
+    const COLORS = ['#00E5FF','#FF2BD6','#22C55E','#FACC15','#8B5CF6','#FB923C','#38BDF8','#F43F5E','#A3E635','#E879F9'];
+
+    const COUNTRIES = [
+      { flag: '🇺🇿', uz: "O'zbekiston", en: 'Uzbekistan' },
+      { flag: '🇦🇷', uz: 'Argentina', en: 'Argentina' },
+      { flag: '🇧🇷', uz: 'Braziliya', en: 'Brazil' },
+      { flag: '🇫🇷', uz: 'Fransiya', en: 'France' },
+      { flag: '🇪🇸', uz: 'Ispaniya', en: 'Spain' },
+      { flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', uz: 'Angliya', en: 'England' },
+      { flag: '🇩🇪', uz: 'Germaniya', en: 'Germany' },
+      { flag: '🇵🇹', uz: 'Portugaliya', en: 'Portugal' },
+      { flag: '🇮🇹', uz: 'Italiya', en: 'Italy' },
+      { flag: '🇳🇱', uz: 'Niderlandiya', en: 'Netherlands' },
+      { flag: '🇧🇪', uz: 'Belgiya', en: 'Belgium' },
+      { flag: '🇭🇷', uz: 'Xorvatiya', en: 'Croatia' },
+      { flag: '🇺🇾', uz: 'Urugvay', en: 'Uruguay' },
+      { flag: '🇨🇴', uz: 'Kolumbiya', en: 'Colombia' },
+      { flag: '🇲🇦', uz: 'Marokash', en: 'Morocco' },
+      { flag: '🇳🇬', uz: 'Nigeriya', en: 'Nigeria' },
+      { flag: '🇪🇬', uz: 'Misr', en: 'Egypt' },
+      { flag: '🇸🇳', uz: 'Senegal', en: 'Senegal' },
+      { flag: '🇯🇵', uz: 'Yaponiya', en: 'Japan' },
+      { flag: '🇰🇷', uz: 'Janubiy Koreya', en: 'South Korea' },
+      { flag: '🇺🇸', uz: 'AQSH', en: 'United States' },
+      { flag: '🇲🇽', uz: 'Meksika', en: 'Mexico' },
+      { flag: '🇨🇦', uz: 'Kanada', en: 'Canada' },
+      { flag: '🇹🇷', uz: 'Turkiya', en: 'Turkey' },
+      { flag: '🇷🇺', uz: 'Rossiya', en: 'Russia' },
+      { flag: '🇰🇿', uz: "Qozog'iston", en: 'Kazakhstan' },
+      { flag: '🇰🇬', uz: "Qirg'iziston", en: 'Kyrgyzstan' },
+      { flag: '🇹🇯', uz: 'Tojikiston', en: 'Tajikistan' },
+      { flag: '🇦🇿', uz: 'Ozarbayjon', en: 'Azerbaijan' },
+      { flag: '🇬🇪', uz: 'Gruziya', en: 'Georgia' },
+      { flag: '🇸🇦', uz: 'Saudiya Arabistoni', en: 'Saudi Arabia' },
+      { flag: '🇦🇪', uz: 'BAA', en: 'UAE' },
+      { flag: '🇳🇴', uz: 'Norvegiya', en: 'Norway' },
+      { flag: '🇵🇱', uz: 'Polsha', en: 'Poland' },
+      { flag: '🇨🇭', uz: 'Shveysariya', en: 'Switzerland' },
+      { flag: '🇸🇪', uz: 'Shvetsiya', en: 'Sweden' },
+      { flag: '🇦🇺', uz: 'Avstraliya', en: 'Australia' },
+      { flag: '🇮🇳', uz: 'Hindiston', en: 'India' },
+      { flag: '🇨🇳', uz: 'Xitoy', en: 'China' },
+      { flag: '🌍', uz: 'Boshqa / Dunyo', en: 'Other / Global' }
+    ];
+
+    const MODES_META = [
+      { id: 'classic', icon: '🧠', players: '2–10' },
+      { id: 'speed', icon: '⚡', players: '3–10' },
+      { id: 'elimination', icon: '💀', players: '4–10' },
+      { id: 'team', icon: '👥', players: '4–10' },
+      { id: 'bot', icon: '🎓', players: '1' }
+    ];
+
+    const BOT_BANK = {
+      easy: [
+        { word: 'MESSI', cat: 'footballer', flag: '🇦🇷', pos: 'forward', club: 'Inter Miami', emoji: '⚽🇦🇷🐐', customUz: '8 karra Oltin to‘p sohibi', customEn: 'Eight Ballon d\'Or awards' },
+        { word: 'PELE', cat: 'footballer', flag: '🇧🇷', pos: 'forward', club: 'Santos', emoji: '⚽🇧🇷👑', customUz: '3 karra Jahon chempioni', customEn: 'Three-time World Cup winner' },
+        { word: 'SHER', cat: 'animal', flag: '🌍', pos: '', club: 'Savanna', emoji: '🦁👑🌍', customUz: 'Hayvonlar shohi', customEn: 'King of the jungle' },
+        { word: 'PALOV', cat: 'food', flag: '🇺🇿', pos: '', club: 'Choyxona', emoji: '🍚🥕🥩', customUz: 'O‘zbek milliy taomi', customEn: 'Signature Uzbek rice dish' },
+        { word: 'PARIJ', cat: 'city', flag: '🇫🇷', pos: '', club: 'PSG', emoji: '🗼🇫🇷🥐', customUz: 'Eyfel minorasi shahri', customEn: 'City of the Eiffel Tower' },
+        { word: 'ISPANIYA', cat: 'country', flag: '🇪🇸', pos: '', club: 'La Roja', emoji: '🇪🇸⚽💃', customUz: '2010-yil Jahon chempioni', customEn: '2010 World Cup champions' }
+      ],
+      medium: [
+        { word: 'MARADONA', cat: 'footballer', flag: '🇦🇷', pos: 'amf', club: '🔵 Napoli', emoji: '⚽🇦🇷🖐', customUz: 'Xudoning qo‘li goli muallifi', customEn: 'Hand of God' },
+        { word: 'RONALDO', cat: 'footballer', flag: '🇵🇹', pos: 'forward', club: 'Real Madrid', emoji: '⚽🇵🇹🚀', customUz: 'Siuuu nishonlashi', customEn: 'Siuuu celebration' },
+        { word: 'ZIDANE', cat: 'footballer', flag: '🇫🇷', pos: 'midfielder', club: 'Real Madrid', emoji: '⚽🇫🇷🎩', customUz: '1998-yil finali qahramoni', customEn: '1998 World Cup final brace' },
+        { word: 'HUSANOV', cat: 'footballer', flag: '🇺🇿', pos: 'defender', club: 'Man City', emoji: '⚽🇺🇿🛡', customUz: 'Angliya Premyer-ligasi himoyachisi', customEn: 'Uzbek Premier League defender' },
+        { word: 'TOSHKENT', cat: 'city', flag: '🇺🇿', pos: '', club: 'Chorsu', emoji: '🇺🇿🏙☀', customUz: 'O‘zbekiston poytaxti', customEn: 'Capital of Uzbekistan' },
+        { word: 'YUVENTUS', cat: 'club', flag: '🇮🇹', pos: '', club: 'Turin', emoji: '⚫⚪🇮🇹', customUz: 'Italiyaning mashhur klubi', customEn: 'The Old Lady of Turin' },
+        { word: 'МЕССИ', cat: 'footballer', flag: '🇦🇷', pos: 'forward', club: 'Барселона', emoji: '⚽🇦🇷🐐', customUz: '2022-yil Jahon chempioni', customEn: 'World Cup 2022 champion' }
+      ],
+      hard: [
+        { word: 'SHOMURODOV', cat: 'footballer', flag: '🇺🇿', pos: 'forward', club: 'Serie A', emoji: '⚽🇺🇿🔥', customUz: 'Terma jamoa to‘purari', customEn: 'Uzbekistan all-time top scorer' },
+        { word: 'GUARDIOLA', cat: 'coach', flag: '🇪🇸', pos: 'midfielder', club: 'Man City', emoji: '👔🏆⚽', customUz: 'Tiki-taka ustasi', customEn: 'Tiki-taka mastermind' },
+        { word: 'SAMARQAND', cat: 'city', flag: '🇺🇿', pos: '', club: 'Registon', emoji: '🇺🇿🕌✨', customUz: 'Registon maydoni shahri', customEn: 'Home of Registan Square' },
+        { word: 'BARSELONA', cat: 'club', flag: '🇪🇸', pos: '', club: 'Camp Nou', emoji: '🔵🔴🇪🇸', customUz: 'Mes que un club', customEn: 'Mes que un club' },
+        { word: 'OZBEKISTON', cat: 'country', flag: '🇺🇿', pos: '', club: 'Oq bo‘rilar', emoji: '🇺🇿🕌🏔', customUz: 'Ipak yo‘li yuragi', customEn: 'Heart of the Silk Road' }
+      ]
+    };
+
+    const DICT = {
+      uz: {
+        tagline: "2–10 O'yinchi • Seyf va So'z O'yini",
+        stats: 'Statistika', settings: 'Sozlamalar',
+        heroTitle: "SEYFNI YORING. TOJNI QO'LGA KIRITING.",
+        heroDesc: "Ro'yxatdan o'tishsiz, darhol o'ynang. Har raundda Boshlovchi (Keeper) sirli so'zni 4 xonali PIN va ishoralar bilan qulflaydi — qolganlar esa ranglar yordamida uni topishga urinadi.",
+        btnAdmin: 'ADMIN SEYF', btnPlay: "O'YINNI BOSHLASH", btnOnline: 'ONLAYN XONA',
+        chooseMode: "O'yin rejimini tanlang", playerSetupTitle: "O'yinchilarni sozlash",
+        back: 'Orqaga', playerCount: "O'yinchilar soni", cycles: 'Aylanishlar soni (har kim Keeper)',
+        botDiffLabel: 'AI Boshlovchi darajasi', randomizeAvatars: 'Tasodifiy avatarlar',
+        nextWheelBtn: "Keyingi: Navbat G'ildiragi 🌀", wheelTitle: "🌀 Navbat G'ildiragi",
+        spinWheelBtn: '🌀 Aylantirib tartiblash', turnQueueHead: 'Navbat tartibi (👑 = Birinchi Keeper)',
+        startVaultBtn: '🚀 Tasdiqlash va Seyfni Ochish', adminTitle: '🔐 Boshlovchi Seyfi (Admin)',
+        secretWordLabel: "Sirli so'z (Lotin yoki Kirill, 3–15 harf)",
+        lettersOnlyHint: "Faqat harflar — raqam, bo'shliq va belgilarsiz.",
+        pinLabel: "4 xonali Seyf PIN kodi (1 marta so'raladi)",
+        vaultAnimHint: '"Saqlash va Qulflash" tugmasini bosing — so\'z shifrlanadi va telefon topuvchilarga o\'tadi.',
+        hintCatLabel: '🏷 Kategoriya', hintPosLabel: '🎯 Pozitsiya / Rol',
+        hintClubLabel: '🏟 Klub / Belgi', hintEmojiLabel: '🖼 Emoji topishmoq',
+        hintCustomLabel: '📝 Maxsus matnli ishora', hintFlagLabel: '🌍 Davlat / Bayroq tanlash',
+        paidHintsLabel: '💰 Pullik ishoralar (ochish 1 urinishga teng)',
+        sampleBtn: '✨ Namuna (MARADONA)', saveLockBtn: 'Saqlash va Qulflash 🔒',
+        curtainReadyBtn: "Tayyorman — Taxtamni Ko'rsat 🎮", keeperPinUnlockBtn: '🔐 Boshlovchi PIN bilan ochish',
+        vaultBtn: '🔐 Seyf', teamChatTitle: '👥 Jamoa Strategiya Izohlari', sendBtn: 'Yuborish',
+        fullScoreboardBtn: "📊 To'liq Jadval", podiumTitle: '🥇 YAKUNIY PODIUM 🥇',
+        podiumSub: "O'yin yakunlandi — WordDuel Arena Chempionlari!",
+        playAgainBtn: "🔄 Qayta O'ynash", homeBtn: '🏠 Bosh Sahifa',
+        pinModalTitle: '🔐 Seyf PIN Kodi', settingsModalTitle: '⚙ Sozlamalar va Qulayliklar',
+        optAttemptsLabel: 'Urinishlar soni', optTimerLabel: 'Har taxmin uchun taymer',
+        optThemeLabel: 'Dizayn mavzusi', optHintsLabel: 'Ishoralar tartibi',
+        optHardLabel: '🔥 Qiyin rejim (topilgan yashil va sariq harflarni qayta ishlatish shart)',
+        optCbLabel: '♿ Rang ajratish qiyinligi rejimi (✓ ~ ✗ belgilari)',
+        optHcLabel: '🌓 Yuqori kontrastli mavzu', optLtLabel: '🔠 Katta matn rejimi',
+        resetMatchBtn: "🗑 Faol o'yinni tozalash", doneBtn: 'Tayyor',
+        statsModalTitle: '📊 Statistika va Yutuqlar', achievementsHead: '🏅 Yutuqlar',
+        scoreboardTitle: '🏆 Jonli Natijalar Jadvali', onlineTitle: '🌐 Onlayn Xona',
+        onlineDesc: "Ushbu bir faylli HTML versiya 100% internetsiz (lokal) ishlaydi. Shu brauzerning bir nechta tablari o'rtasida BroadcastChannel orqali xona sinxronizatsiyasini sinashingiz yoki bitta telefonda \"Pass & Play\" rejimida o'ynashingiz mumkin!",
+        roomCodeLabel: 'Xona kodi (masalan: KXQF)', connectBtn: 'Ulash',
+        onlineServerNote: "💡 Turli telefonlardan internet orqali (serverda sirli so'zni yashirgan holda) o'ynash uchun Next.js + WebSocket/PartyKit backend ulash kerak bo'ladi.",
+        resumeBtn: '▶ Davom ettirish', discardBtn: '🗑 Bekor qilish',
+        helpTitle: "❓ Qanday o'ynaladi?", gotItBtn: 'Tushunarli 👍',
+        // Dynamic translations
+        modes: {
+          classic: { name: 'Pass & Play Klassik', desc: "Bitta telefon. Har bir topuvchi o'zining 10 urinishi bilan navbatma-navbat o'ynaydi (orada parda ekrani bor)." },
+          speed: { name: 'Tezkor Poyga', desc: 'Vaqtli o‘yin! Kim eng tez va kam urinishda topsa, eng ko‘p tezlik bonusini oladi.' },
+          elimination: { name: 'Chiqib Ketish (Battle Royale)', desc: 'Har raundda eng sust yoki yutqazgan o‘yinchi chiqib ketadi. Oxirgi qolgan g‘olib!' },
+          team: { name: 'Jamoaviy Rejim', desc: 'Ikki jamoa (Moviy va Binafsha) umumiy taxta, urinishlar va jamoa chatida hamkorlik qiladi.' },
+          bot: { name: 'Botga Qarshi Mashq', desc: 'Aqlli AI Boshlovchiga qarshi yakka o‘yin. Qiyinchilik va ishoralar bilan mashq qiling.' }
+        },
+        cats: {
+          '': '— Tanlanmagan —', footballer: '⚽ Futbolchi', coach: '👔 Murabbiy',
+          club: '🏟 Klub', country: '🌍 Davlat', city: '🏙 Shahar',
+          animal: '🦁 Hayvon', movie: '🎬 Kino', food: '🍕 Taom', music: '🎵 Musiqa', any: '✨ Boshqa'
+        },
+        positions: {
+          '': '— Tanlanmagan —', gk: '🧤 Darvozabon', defender: '🛡 Himoyachi',
+          midfielder: '🎯 Yarim himoyachi', amf: '⚡ Hujumkor yarim himoyachi', forward: '🔥 Hujumchi'
+        },
+        paidNames: { flag: 'Bayroq', position: 'Pozitsiya', club: 'Klub/Belgi', custom: 'Maxsus ishora', emoji: 'Emoji' },
+        cyclesOpts: ['1 to‘liq aylanish', '2 to‘liq aylanish', '3 to‘liq aylanish'],
+        botDiffOpts: {
+          easy: 'Oson (4–6 harf, ko‘p ishora)',
+          medium: 'O‘rtacha (6–9 harf, muvozanatli)',
+          hard: 'Qiyin (8–12 harf, murakkab)'
+        },
+        attemptsOpts: { 6: '6 urinish (Pro)', 8: '8 urinish', 10: '10 urinish (Standart)', 12: '12 urinish (Bazm)' },
+        timerOpts: { 0: "O'chirilgan", 30: '30 soniya', 60: '60 soniya', 90: '90 soniya' },
+        themeOpts: { cyberpunk: '🌃 Neon Kiberpank', stadium: '⚽ Futbol Stadioni', darkglass: '🪟 Qora Shisha', arcade: '👾 Retro Arkada', sunset: '🌅 Cho‘l Quyoshi' },
+        hintsPolicyOpts: { mixed: 'Yoqilgan (Bepul/Pullik)', free: 'Barcha ishoralar bepul', off: "O'chirilgan" },
+        achievements: {
+          sniper: { name: 'Mergan', desc: "So'zni 1 yoki 2 urinishda topish" },
+          mastermind: { name: 'Daho', desc: "Pullik ishora ochmasdan g'alaba qozonish" },
+          vault_breaker: { name: 'Seyf Buzar', desc: "Jami 5 ta sirli so'zni topish" },
+          unbreakable: { name: 'Yengilmas Boshlovchi', desc: "Hech kim topa olmagan so'z qo'yish" },
+          streak3: { name: 'Olovli Seriya', desc: 'Ketma-ket 3 raund yutish' }
+        },
+        ui: {
+          playerSingular: "o'yinchi", playerPlural: "o'yinchi",
+          letterUnit: 'harf', attemptLabel: 'Urinish',
+          unlockedBadge: '🔓 OCHIQ', lockedBadge: '🔒 QULFLANGAN',
+          none: 'Tanlanmagan', teamCyan: 'Moviy Jamoa', teamMagenta: 'Binafsha Jamoa',
+          botDesc: 'Avtomatik AI Boshlovchi', needTeamPlayer: 'Har bir jamoada kamida 1 ta o‘yinchi bo‘lishi kerak!',
+          firstKeeperToast: '👑 {name} birinchi Boshlovchi bo‘ldi!',
+          botLockedToast: '🤖 AI Boshlovchi {len} harfli so‘zni qulfladi!',
+          roundKeeperMeta: 'Raund {r}/{tot} • 👑 Boshlovchi: {av} {name}',
+          invalidWordToast: "Sirli so'z faqat 3–15 ta harfdan iborat bo'lishi kerak!",
+          invalidPinToast: '4 ta raqamdan iborat PIN kiriting!',
+          curtainTeamTitle: 'Telefonni {team}ga uzating!',
+          curtainTeamDesc: 'Umumiy taxta va urinishlar. Ekranga faqat jamoangiz qarasin!',
+          curtainPlayerTitle: 'Telefonni {name}ga uzating!',
+          curtainPlayerDesc: "Seyf 🔒 QULFLANGAN ({len} harf). Taxminlaringizni yashiring!",
+          hintCategory: 'Kategoriya', hintFlag: 'Davlat', hintPos: 'Pozitsiya', hintClub: 'Klub', hintEmoji: 'Topishmoq', hintCustom: 'Ishora',
+          buyHintCost: '(-1 urinish)', notEnoughAttToast: 'Ishora olish uchun yetarli urinish qolmadi!',
+          hintUnlockedToast: 'Ishora ochildi (-1 urinish)! 💡',
+          wordLenError: "So'z {len} ta harfdan iborat bo'lishi kerak!",
+          hardPosErr: 'Qiyin rejim: {pos}-harf {ch} bo‘lishi shart!',
+          hardContainErr: 'Qiyin rejim: So‘zda {cnt}× {ch} bo‘lishi shart!',
+          outOfAttempts: 'Urinishlar tugadi!', solvedNextToast: 'Topildi! Keyingi o‘yinchiga o‘tilmoqda...',
+          timeUpToast: '⏰ Vaqt tugadi! Navbat o‘tdi.',
+          pinOverrideMsg: "Boshlovchi PIN kodi — seyfni ochadi va raundni yakunlaydi.",
+          pinPeekMsg: "Seyf qulflangan! PINsiz ochishga urinish 👀 Kuzatish belgisi sifatida yoziladi.",
+          cooldownMsg: '⏳ Kutish: 3 marta xato — {sec} soniya kuting',
+          enter4Digits: '4 ta raqam kiriting!',
+          keeperVerified: '🔓 Tasdiqlandi! Sirli so‘z: {word}',
+          pinCooldownToast: '🚨 3 marta xato! 30 soniyalik blok yoqildi.',
+          wrongPinToast: "❌ Noto'g'ri PIN! ({left} urinish qoldi)",
+          crackedTitle: 'Seyf Ochildi!', overrideTitle: 'Seyf Boshlovchi Tomonidan Ochildi',
+          unbrokenTitle: 'Seyf Ochilmay Qoldi!',
+          crackedSub: 'Ajoyib topqirlik!', unbrokenSub: 'Boshlovchi hammani dog‘da qoldirdi!',
+          eliminatedMsg: '💀 {av} {name} o‘yindan chiqdi!',
+          recapSlow: '"{name} {secret} so‘zini topish uchun {att} ta urinish sarfladi — haqiqiy drama! 😂"',
+          recapFast: '"{name} {secret} seyfini bir zumda yorib tashladi! ⚡"',
+          recapLocked: '"{secret} seyfi qulflangan holda qoldi! 🔐"',
+          showPodiumBtn: '🏆 Yakuniy Podiumni Ko‘rish →', nextKeeperBtn: 'Keyingi Boshlovchi 👑 →',
+          achUnlockedToast: '🏅 Yangi yutuq: {icon} {name}!',
+          ptsUnit: 'ball', peekLabel: 'kuzatish', outBadge: '💀 Chiqdi',
+          statRounds: 'Raundlar', statWinRate: "G'alaba %", statAvgAtt: "O'rtacha urinish", statFavLetters: 'Sevimli harflar',
+          matchResetToast: "O'yin tozalandi!",
+          resumeSub: 'Raund {r}/{tot} • Davom etish uchun bosing',
+          onlineConnected: '✅ Lokal {code} xonasiga ulandi. Boshqa tabda ham shu faylni ochib {code} kodiga ulaning!',
+          onlineUnsupported: 'Brauzeringiz BroadcastChannel ni qo‘llab-quvvatlamaydi.',
+          syncedToast: '🌐 {code} xonasidan sinxronlandi',
+          helpHtml: `
+            <div><strong>1. 🔐 Boshlovchi (Keeper):</strong> Har raundda bir o'yinchi sirli so'z (3–15 harf, Lotin yoki Kirill) yozadi, ixtiyoriy ishoralar qo'shadi va 4 xonali PIN bilan seyfni qulflaydi.</div>
+            <div><strong>2. 📱 Telefonni uzatish:</strong> Topuvchilar navbat bilan so'z kiritadi. Orada parda ekrani boshqalar ko'rib qolishidan saqlaydi.</div>
+            <div><strong>3. 🎨 Ranglar ma'nosi:</strong><br/>🟩 <b>Yashil</b> — harf to'g'ri va o'z joyida.<br/>🟨 <b>Sariq</b> — harf so'zda bor, lekin boshqa joyda.<br/>⬜ <b>Kulrang</b> — harf so'zda yo'q (yoki nusxalari tugagan).</div>
+            <div><strong>4. 💡 Pullik ishoralar:</strong> Boshlovchi ayrim ishoralarni pullik qilishi mumkin — ularni ochish 1 ta urinishga tushadi.</div>`
+        }
+      },
+      en: {
+        tagline: '2–10 Players • Vault & Word-Cracking',
+        stats: 'Stats', settings: 'Settings',
+        heroTitle: 'CRACK THE VAULT. CLAIM THE CROWN.',
+        heroDesc: 'No login. Instant play. Each round, one Keeper locks a secret word with a 4-digit PIN and custom hints — everyone else battles to crack it using Wordle-style color feedback.',
+        btnAdmin: 'ADMIN VAULT', btnPlay: 'PLAY NOW', btnOnline: 'ONLINE ROOM',
+        chooseMode: 'Choose Game Mode', playerSetupTitle: 'Player Setup',
+        back: 'Back', playerCount: 'Players', cycles: 'Cycles (Keeper turns each)',
+        botDiffLabel: 'AI Keeper Difficulty', randomizeAvatars: 'Randomize Avatars',
+        nextWheelBtn: 'Next: Turn Order 🌀', wheelTitle: '🌀 Turn Order Wheel',
+        spinWheelBtn: '🌀 Spin to Randomize Order', turnQueueHead: 'Turn Queue (👑 = First Keeper)',
+        startVaultBtn: "🚀 Lock In & Open Keeper's Vault", adminTitle: "🔐 Keeper's Vault (Admin Panel)",
+        secretWordLabel: 'Secret Word (Latin or Cyrillic, 3–15 letters)',
+        lettersOnlyHint: 'Letters only — no numbers, spaces, or symbols.',
+        pinLabel: '4-Digit Vault PIN (Asked Once)',
+        vaultAnimHint: 'Press Save & Lock to encrypt the word and pass the phone to guessers.',
+        hintCatLabel: '🏷 Category', hintPosLabel: '🎯 Position / Role',
+        hintClubLabel: '🏟 Club / Badge', hintEmojiLabel: '🖼 Emoji Puzzle Hint',
+        hintCustomLabel: '📝 Custom Text Clue', hintFlagLabel: '🌍 Country / Flag Picker',
+        paidHintsLabel: '💰 Paid Hints (Cost 1 attempt to reveal)',
+        sampleBtn: '✨ Sample (MARADONA)', saveLockBtn: 'Save & Lock 🔒',
+        curtainReadyBtn: "I'm Ready — Show My Board 🎮", keeperPinUnlockBtn: '🔐 Keeper PIN Unlock',
+        vaultBtn: '🔐 Vault', teamChatTitle: '👥 Team Strategy Notes', sendBtn: 'Send',
+        fullScoreboardBtn: '📊 Full Scoreboard', podiumTitle: '🥇 FINAL PODIUM 🥇',
+        podiumSub: 'Match Complete — Champions of WordDuel Arena!',
+        playAgainBtn: '🔄 Play Again', homeBtn: '🏠 Home',
+        pinModalTitle: '🔐 Vault PIN Required', settingsModalTitle: '⚙ Arena Settings & Accessibility',
+        optAttemptsLabel: 'Attempts per Round', optTimerLabel: 'Timer per Guess',
+        optThemeLabel: 'Visual Theme', optHintsLabel: 'Hints Policy',
+        optHardLabel: '🔥 Hard Mode (Must reuse revealed green & yellow letters)',
+        optCbLabel: '♿ Color-Blind Mode (Patterns & ✓ ~ ✗ symbols)',
+        optHcLabel: '🌓 High-Contrast Theme', optLtLabel: '🔠 Large Text Mode',
+        resetMatchBtn: '🗑 Reset Active Match', doneBtn: 'Done',
+        statsModalTitle: '📊 Career Stats & Achievements', achievementsHead: '🏅 Achievements',
+        scoreboardTitle: '🏆 Live Scoreboard', onlineTitle: '🌐 Online Room',
+        onlineDesc: 'This standalone single-file HTML build runs 100% locally. Test multi-tab sync in this browser via BroadcastChannel, or play Pass & Play on one phone!',
+        roomCodeLabel: 'Room Code (e.g. KXQF)', connectBtn: 'Connect Tab',
+        onlineServerNote: '💡 Cross-device internet play with server-hidden secret words requires a Next.js + WebSocket/PartyKit backend.',
+        resumeBtn: '▶ Resume', discardBtn: '🗑 Discard',
+        helpTitle: '❓ How to Play', gotItBtn: 'Got It 👍',
+        modes: {
+          classic: { name: 'Pass & Play Classic', desc: 'One device. Each guesser has 10 attempts with a pass-the-phone curtain between turns.' },
+          speed: { name: 'Speed Race', desc: 'Timed guess boards! Fastest solver earns the biggest speed bonus.' },
+          elimination: { name: 'Elimination (Battle Royale)', desc: 'Each round, the slowest or failed player is eliminated. Last one standing wins!' },
+          team: { name: 'Team Mode', desc: 'Two teams (Cyan vs Magenta) share a board, attempt pool, and strategy chat.' },
+          bot: { name: 'Practice vs Bot', desc: 'Solo challenge against a smart AI Keeper with difficulty & category hints.' }
+        },
+        cats: {
+          '': '— None —', footballer: '⚽ Footballer', coach: '👔 Coach',
+          club: '🏟 Club', country: '🌍 Country', city: '🏙 City',
+          animal: '🦁 Animal', movie: '🎬 Movie', food: '🍕 Food', music: '🎵 Music', any: '✨ Anything'
+        },
+        positions: {
+          '': '— None —', gk: '🧤 Goalkeeper', defender: '🛡 Defender',
+          midfielder: '🎯 Midfielder', amf: '⚡ Attacking Midfielder', forward: '🔥 Forward / Striker'
+        },
+        paidNames: { flag: 'Flag', position: 'Position', club: 'Club/Badge', custom: 'Custom Clue', emoji: 'Emoji' },
+        cyclesOpts: ['1 Full Cycle', '2 Full Cycles', '3 Full Cycles'],
+        botDiffOpts: { easy: 'Easy (4–6 letters, generous hints)', medium: 'Medium (6–9 letters, balanced)', hard: 'Hard (8–12 letters, tricky)' },
+        attemptsOpts: { 6: '6 Attempts (Pro)', 8: '8 Attempts', 10: '10 Attempts (Default)', 12: '12 Attempts (Party)' },
+        timerOpts: { 0: 'Off', 30: '30 seconds', 60: '60 seconds', 90: '90 seconds' },
+        themeOpts: { cyberpunk: '🌃 Neon Cyberpunk', stadium: '⚽ Football Stadium', darkglass: '🪟 Dark Glass', arcade: '👾 Retro Arcade', sunset: '🌅 Desert Sunset' },
+        hintsPolicyOpts: { mixed: 'On (Keeper chooses Free/Paid)', free: 'All Hints Free', off: 'Hints Off' },
+        achievements: {
+          sniper: { name: 'Sniper', desc: 'Crack a word in 1 or 2 attempts' },
+          mastermind: { name: 'Mastermind', desc: 'Win without unlocking any paid hints' },
+          vault_breaker: { name: 'Vault Breaker', desc: 'Crack 5 secret words total' },
+          unbreakable: { name: 'Unbreakable Keeper', desc: 'Set a word nobody could crack' },
+          streak3: { name: 'Hot Streak', desc: 'Achieve a 3-round win streak' }
+        },
+        ui: {
+          playerSingular: 'player', playerPlural: 'players',
+          letterUnit: 'letters', attemptLabel: 'Attempt',
+          unlockedBadge: '🔓 UNLOCKED', lockedBadge: '🔒 LOCKED',
+          none: 'None', teamCyan: 'Team Cyan', teamMagenta: 'Team Magenta',
+          botDesc: 'Automated AI Keeper', needTeamPlayer: 'Each team needs at least 1 player!',
+          firstKeeperToast: '👑 {name} goes first as Keeper!',
+          botLockedToast: '🤖 AI Keeper locked a {len}-letter word!',
+          roundKeeperMeta: 'Round {r}/{tot} • 👑 Keeper: {av} {name}',
+          invalidWordToast: 'Secret word must be 3–15 letters only (Latin or Cyrillic)!',
+          invalidPinToast: 'Enter a 4-digit PIN (0–9)!',
+          curtainTeamTitle: 'Pass to {team}!',
+          curtainTeamDesc: 'Shared board & attempt pool. Only your team should look!',
+          curtainPlayerTitle: 'Pass the phone to {name}!',
+          curtainPlayerDesc: "Keeper's Vault is 🔒 LOCKED ({len} letters). Keep your guesses private!",
+          hintCategory: 'Category', hintFlag: 'Country', hintPos: 'Position', hintClub: 'Club', hintEmoji: 'Puzzle', hintCustom: 'Clue',
+          buyHintCost: '(-1 attempt)', notEnoughAttToast: 'Not enough attempts left to buy a hint!',
+          hintUnlockedToast: 'Hint unlocked (-1 attempt)! 💡',
+          wordLenError: 'Word must be {len} letters!',
+          hardPosErr: 'Hard Mode: Position {pos} must be {ch}',
+          hardContainErr: 'Hard Mode: Guess must contain {cnt}× {ch}',
+          outOfAttempts: 'Out of attempts!', solvedNextToast: 'Solved! Passing to next player...',
+          timeUpToast: '⏰ Time up for this turn!',
+          pinOverrideMsg: 'Keeper PIN Override — unlocks the vault and ends the round.',
+          pinPeekMsg: 'Vault is locked! Trying to peek logs a 👀 Peek Attempt.',
+          cooldownMsg: '⏳ Cooldown: wait {sec}s after 3 wrong tries',
+          enter4Digits: 'Enter 4 digits!',
+          keeperVerified: '🔓 Keeper verified! Secret word: {word}',
+          pinCooldownToast: '🚨 3 wrong tries! 30-second cooldown activated.',
+          wrongPinToast: '❌ Wrong PIN! ({left} tries left)',
+          crackedTitle: 'Vault Cracked!', overrideTitle: 'Vault Unlocked by Keeper',
+          unbrokenTitle: 'Vault Remained Unbroken!',
+          crackedSub: 'Brilliant deduction!', unbrokenSub: 'The Keeper outsmarted the table!',
+          eliminatedMsg: '💀 {av} {name} was eliminated!',
+          recapSlow: '"{name} needed {att} attempts to crack {secret} — pure suspense! 😂"',
+          recapFast: '"{name} sliced right through the vault on {secret}! ⚡"',
+          recapLocked: '"{secret} stayed locked tight inside the vault! 🔐"',
+          showPodiumBtn: '🏆 Show Final Podium →', nextKeeperBtn: 'Next Keeper 👑 →',
+          achUnlockedToast: '🏅 Achievement Unlocked: {icon} {name}!',
+          ptsUnit: 'pts', peekLabel: 'peek', outBadge: '💀 Out',
+          statRounds: 'Rounds', statWinRate: 'Win Rate', statAvgAtt: 'Avg Attempts', statFavLetters: 'Favorite Letters',
+          matchResetToast: 'Match reset!',
+          resumeSub: 'Round {r}/{tot} • Tap to continue',
+          onlineConnected: '✅ Connected to local browser Room {code}. Open this file in another tab & join {code}!',
+          onlineUnsupported: 'BroadcastChannel not supported in this browser.',
+          syncedToast: '🌐 Synced from Room {code}',
+          helpHtml: `
+            <div><strong>1. 🔐 Keeper:</strong> Sets a secret word (3–15 letters), adds hints, and locks it with a 4-digit PIN.</div>
+            <div><strong>2. 📱 Pass & Play:</strong> Guessers take turns with a privacy curtain between turns.</div>
+            <div><strong>3. 🎨 Tile Colors:</strong><br/>🟩 <b>Green</b> = right letter, right spot.<br/>🟨 <b>Yellow</b> = in word, wrong spot.<br/>⬜ <b>Gray</b> = not in word.</div>
+            <div><strong>4. 💡 Paid Hints:</strong> Unlocking a paid hint costs 1 attempt on your board.</div>`
+        }
+      },
+      ru: {
+        tagline: '2–10 Игроков • Сейф и Взлом Слова',
+        stats: 'Статистика', settings: 'Настройки',
+        heroTitle: 'ВЗЛОМАЙ СЕЙФ. ЗАБЕРИ КОРОНУ.',
+        heroDesc: 'Без входа и регистрации. В каждом раунде Хранитель загадывает слово, ставит 4-значный ПИН и подсказки, а остальные угадывают слово по цветам.',
+        btnAdmin: 'АДМИН СЕЙФ', btnPlay: 'ИГРАТЬ', btnOnline: 'ОНЛАЙН КОМНАТА',
+        chooseMode: 'Выберите режим игры', playerSetupTitle: 'Настройка игроков',
+        back: 'Назад', playerCount: 'Игроки', cycles: 'Круги',
+        resumeBtn: '▶ Продолжить', discardBtn: '🗑 Сбросить',
+        helpTitle: '❓ Правила игры', gotItBtn: 'Понятно 👍'
+      },
+      tr: {
+        tagline: '2–10 Oyuncu • Kasa ve Kelime Kırma',
+        stats: 'İstatistik', settings: 'Ayarlar',
+        heroTitle: 'KASAYI KIR. TACI KAP.',
+        heroDesc: 'Giriş yok, anında oyna. Her turda Koruyucu gizli kelimeyi 4 haneli PIN ile kilitler, diğerleri renk ipuçlarıyla kelimeyi çözmeye çalışır.',
+        btnAdmin: 'YÖNETİCİ KASASI', btnPlay: 'OYNA', btnOnline: 'ONLINE ODA',
+        chooseMode: 'Oyun Modunu Seç', playerSetupTitle: 'Oyuncu Kurulumu',
+        back: 'Geri', playerCount: 'Oyuncu Sayısı', cycles: 'Tur Döngüsü',
+        resumeBtn: '▶ Devam Et', discardBtn: '🗑 Sıfırla',
+        helpTitle: '❓ Nasıl Oynanır?', gotItBtn: 'Anladım 👍'
+      },
+      ar: {
+        tagline: '2–10 لاعبين • الخزنة وتحدي الكلمات',
+        stats: 'الإحصائيات', settings: 'الإعدادات',
+        heroTitle: 'افتح الخزنة. اربح التاج.',
+        heroDesc: 'بدون تسجيل دخول. في كل جولة يقفل الحارس كلمة سرية برمز PIN من 4 أرقام وتلميحات، ويتنافس البقية لكشفها بألوان ووردل.',
+        btnAdmin: 'خزنة الحارس', btnPlay: 'العب الآن', btnOnline: 'غرفة أونلاين',
+        chooseMode: 'اختر وضع اللعب', playerSetupTitle: 'إعداد اللاعبين',
+        back: 'رجوع', playerCount: 'عدد اللاعبين', cycles: 'الدورات',
+        resumeBtn: '▶ متابعة', discardBtn: '🗑 إلغاء',
+        helpTitle: '❓ كيفية اللعب', gotItBtn: 'فهمت 👍'
+      }
+    };
+
+    const ACHIEVEMENTS_DEF = [
+      { id: 'sniper', icon: '🎯' },
+      { id: 'mastermind', icon: '🧠' },
+      { id: 'vault_breaker', icon: '🔓' },
+      { id: 'unbreakable', icon: '🛡' },
+      { id: 'streak3', icon: '🔥' }
+    ];
+
+    const KB_LATIN = [
+      ['Q','W','E','R','T','Y','U','I','O','P'],
+      ['A','S','D','F','G','H','J','K','L'],
+      ['ENTER','Z','X','C','V','B','N','M','⌫']
+    ];
+    // Balanced 4-row mobile-friendly Cyrillic + Uzbek Cyrillic layout (max 11 keys per row)
+    const KB_CYRILLIC = [
+      ['Й','Ц','У','К','Е','Н','Г','Ш','Щ','З','Х'],
+      ['Ф','Ы','В','А','П','Р','О','Л','Д','Ж','Э'],
+      ['Я','Ч','С','М','И','Т','Ь','Б','Ю','Ъ'],
+      ['ENTER','Ў','Қ','Ғ','Ҳ','Ё','⌫']
+    ];
+
+    /* Audio Synthesizer */
+    const sfx = {
+      ctx: null,
+      muted: false,
+      ensure() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(()=>{});
+        return this.ctx;
+      },
+      tone(freq, dur = 0.08, type = 'sine', vol = 0.09, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        const t = ctx.currentTime + delay;
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t);
+        o.stop(t + dur + 0.01);
+      },
+      key() { this.tone(420, 0.04, 'triangle', 0.05); },
+      flip(i) { this.tone(320 + i * 45, 0.07, 'sine', 0.06, i * 0.09); },
+      lock() { this.tone(180, 0.12, 'sawtooth', 0.08, 0); this.tone(120, 0.18, 'square', 0.07, 0.09); },
+      error() { this.tone(150, 0.14, 'sawtooth', 0.1, 0); this.tone(115, 0.18, 'sawtooth', 0.1, 0.1); },
+      win() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.11, i * 0.1)); },
+      lose() { [330, 293, 246, 196].forEach((f, i) => this.tone(f, 0.18, 'sawtooth', 0.07, i * 0.12)); }
+    };
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        size: 6 + Math.random() * 7,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12
+      }));
+      let frames = 0;
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 160) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    async function hashPin(pin, salt) {
+      const raw = `${salt}::${pin}::wordduel_v2`;
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const enc = new TextEncoder();
+          const keyMat = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+          const bits = await crypto.subtle.deriveBits(
+            { name: 'PBKDF2', salt: enc.encode(salt), iterations: 12000, hash: 'SHA-256' },
+            keyMat, 256
+          );
+          return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (_) {}
+      }
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      for (let i = 0; i < raw.length; i++) {
+        h1 ^= raw.charCodeAt(i);
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= raw.charCodeAt(i) + (i << 3);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).padStart(8,'0') + (h2 >>> 0).toString(16).padStart(8,'0');
+    }
+
+    function obfuscateWord(word, keyStr) {
+      return Array.from(word).map((ch, idx) => {
+        const k = keyStr.charCodeAt(idx % keyStr.length);
+        return (ch.codePointAt(0) ^ k ^ ((idx + 7) * 13)).toString(36);
+      }).join('.');
+    }
+
+    function deobfuscateWord(blob, keyStr) {
+      if (!blob) return '';
+      return blob.split('.').map((seg, idx) => {
+        const k = keyStr.charCodeAt(idx % keyStr.length);
+        const cp = parseInt(seg, 36) ^ k ^ ((idx + 7) * 13);
+        return String.fromCodePoint(cp);
+      }).join('');
+    }
+
+    function evaluateGuess(guess, secret) {
+      const gArr = Array.from(guess);
+      const sArr = Array.from(secret);
+      const result = new Array(sArr.length).fill('gray');
+      const pool = {};
+      for (let i = 0; i < sArr.length; i++) {
+        if (gArr[i] === sArr[i]) result[i] = 'green';
+        else pool[sArr[i]] = (pool[sArr[i]] || 0) + 1;
+      }
+      for (let i = 0; i < sArr.length; i++) {
+        if (result[i] === 'green') continue;
+        const ch = gArr[i];
+        if (pool[ch] && pool[ch] > 0) {
+          result[i] = 'yellow';
+          pool[ch] -= 1;
+        }
+      }
+      return result;
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function defaultCareer() {
+      return { gamesPlayed: 0, wins: 0, totalAttemptsOnWins: 0, letterCounts: {}, achievements: [] };
+    }
+
+    function freshState() {
+      return {
+        screen: 'home',
+        mode: 'classic',
+        lang: 'uz',
+        theme: 'cyberpunk',
+        settings: {
+          maxAttempts: 10,
+          timerSeconds: 0,
+          hardMode: false,
+          hintsPolicy: 'mixed',
+          cycles: 1,
+          botDifficulty: 'medium',
+          colorBlind: false,
+          highContrast: false,
+          largeText: false
+        },
+        players: [
+          { id: 'p1', name: 'Islom', avatar: '👑', color: COLORS[0], score: 0, streak: 0, peekAttempts: 0, eliminated: false, team: 0 },
+          { id: 'p2', name: 'Anvar', avatar: '🦁', color: COLORS[1], score: 0, streak: 0, peekAttempts: 0, eliminated: false, team: 1 },
+          { id: 'p3', name: 'Dilnoza', avatar: '🦊', color: COLORS[2], score: 0, streak: 0, peekAttempts: 0, eliminated: false, team: 0 },
+          { id: 'p4', name: 'Jasur', avatar: '⚽', color: COLORS[3], score: 0, streak: 0, peekAttempts: 0, eliminated: false, team: 1 }
+        ],
+        match: {
+          active: false,
+          roundIndex: 0,
+          totalRounds: 4,
+          keeperIdx: 0,
+          turnOrder: [0, 1, 2, 3],
+          vault: null,
+          boards: {},
+          activeGuesserOrder: [],
+          activeGuesserCursor: 0,
+          pinFails: 0,
+          pinCooldownUntil: 0,
+          teamChat: []
+        }
+      };
+    }
+
+    const app = {
+      state: freshState(),
+      career: defaultCareer(),
+      selectedFlag: '',
+      kbScript: 'latin',
+      pinBuffer: '',
+      pinPurpose: 'unlock_vault',
+      timerHandle: null,
+      timerRemaining: 0,
+      turnStartMs: 0,
+      isAnimatingRow: false,
+      wheelAngle: 0,
+      channel: null,
+
+      /* Translation helper with Uzbek/English fallback */
+      getDict() {
+        const lang = this.state.lang || 'uz';
+        return {
+          ...DICT.en,
+          ...(DICT[lang] || {}),
+          ui: { ...DICT.en.ui, ...(DICT[lang]?.ui || DICT.uz.ui) },
+          modes: DICT[lang]?.modes || DICT.uz.modes,
+          cats: DICT[lang]?.cats || DICT.uz.cats,
+          positions: DICT[lang]?.positions || DICT.uz.positions,
+          paidNames: DICT[lang]?.paidNames || DICT.uz.paidNames,
+          cyclesOpts: DICT[lang]?.cyclesOpts || DICT.uz.cyclesOpts,
+          botDiffOpts: DICT[lang]?.botDiffOpts || DICT.uz.botDiffOpts,
+          attemptsOpts: DICT[lang]?.attemptsOpts || DICT.uz.attemptsOpts,
+          timerOpts: DICT[lang]?.timerOpts || DICT.uz.timerOpts,
+          themeOpts: DICT[lang]?.themeOpts || DICT.uz.themeOpts,
+          hintsPolicyOpts: DICT[lang]?.hintsPolicyOpts || DICT.uz.hintsPolicyOpts,
+          achievements: DICT[lang]?.achievements || DICT.uz.achievements
+        };
+      },
+
+      t(key, vars = {}) {
+        const d = this.getDict();
+        let str = (d.ui && d.ui[key]) || d[key] || key;
+        for (const [k, v] of Object.entries(vars)) {
+          str = str.replaceAll(`{${k}}`, v);
+        }
+        return str;
+      },
+
+      init() {
+        this.loadCareer();
+        this.loadState();
+        this.spawnParticles();
+        this.bindPhysicalKeyboard();
+        this.applyThemeAndSettings();
+        this.setLanguage(this.state.lang || 'uz');
+
+        // Responsive tile resize on mobile rotation / resize
+        window.addEventListener('resize', () => {
+          if (this.state.screen === 'arena') this.renderBoard();
+        });
+
+        // Restore mid-game safely with locked vault
+        if (this.state.match.active) {
+          this.renderTurnQueue();
+          if (this.state.match.vault?.locked) {
+            this.showCurtainForCurrentTurn();
+          } else {
+            this.showScreen('admin');
+          }
+        } else {
+          this.showScreen('home');
+        }
+        this.updateResumeBanner();
+        setInterval(() => this.updatePinCooldownUI(), 1000);
+      },
+
+      saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (_) {}
+        if (this.channel) {
+          try { this.channel.postMessage({ type: 'SYNC_STATE', state: this.state }); } catch (_) {}
+        }
+      },
+      loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.state = {
+              ...freshState(),
+              ...parsed,
+              settings: { ...freshState().settings, ...(parsed.settings || {}) }
+            };
+          }
+        } catch (_) {}
+      },
+      saveCareer() {
+        try { localStorage.setItem(CAREER_KEY, JSON.stringify(this.career)); } catch (_) {}
+      },
+      loadCareer() {
+        try {
+          const raw = localStorage.getItem(CAREER_KEY);
+          if (raw) this.career = { ...defaultCareer(), ...JSON.parse(raw) };
+        } catch (_) {}
+      },
+
+      resetSavedMatch() {
+        localStorage.removeItem(STORAGE_KEY);
+        const keepLang = this.state.lang;
+        const keepTheme = this.state.theme;
+        this.state = freshState();
+        this.state.lang = keepLang;
+        this.state.theme = keepTheme;
+        this.closeModal('settings-modal');
+        this.applyThemeAndSettings();
+        this.setLanguage(keepLang);
+        this.goHome();
+        this.toast(this.t('matchResetToast'));
+      },
+
+      toast(msg) {
+        const stack = document.getElementById('toast-stack');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      },
+
+      spawnParticles() {
+        const box = document.getElementById('particles');
+        box.innerHTML = '';
+        for (let i = 0; i < 18; i++) {
+          const d = document.createElement('div');
+          d.className = 'particle';
+          d.style.left = Math.random() * 100 + '%';
+          d.style.animationDuration = (9 + Math.random() * 12) + 's';
+          d.style.animationDelay = (-Math.random() * 15) + 's';
+          if (i % 2 === 0) d.style.background = 'var(--accent-2)';
+          box.appendChild(d);
+        }
+      },
+
+      setLanguage(lang) {
+        this.state.lang = lang;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('lang-select').value = lang;
+
+        const d = this.getDict();
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (d[k]) el.textContent = d[k];
+        });
+
+        this.populateSelects();
+        this.renderModes();
+        this.renderPaidHintToggles();
+        this.renderFlagPicker(document.getElementById('flag-search')?.value || '');
+        document.getElementById('help-content').innerHTML = d.ui.helpHtml;
+        this.updateResumeBanner();
+
+        if (this.state.screen === 'setup') this.renderPlayerSetup();
+        if (this.state.screen === 'wheel') this.renderWheelScreen();
+        if (this.state.screen === 'admin') this.renderAdminScreen(false);
+        if (this.state.screen === 'arena') this.renderArena();
+        this.saveState();
+      },
+
+      populateSelects() {
+        const d = this.getDict();
+
+        const cycEl = document.getElementById('cycles-select');
+        cycEl.innerHTML = d.cyclesOpts.map((lbl, idx) => `<option value="${idx+1}">${lbl}</option>`).join('');
+        cycEl.value = String(this.state.settings.cycles || 1);
+
+        const botEl = document.getElementById('bot-diff-select');
+        botEl.innerHTML = Object.entries(d.botDiffOpts).map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('');
+        botEl.value = this.state.settings.botDifficulty || 'medium';
+
+        const catEl = document.getElementById('hint-category');
+        const prevCat = catEl.value;
+        catEl.innerHTML = Object.entries(d.cats).map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('');
+        catEl.value = prevCat;
+
+        const posEl = document.getElementById('hint-position');
+        const prevPos = posEl.value;
+        posEl.innerHTML = Object.entries(d.positions).map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('');
+        posEl.value = prevPos;
+
+        const attEl = document.getElementById('opt-attempts');
+        attEl.innerHTML = Object.entries(d.attemptsOpts).map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('');
+        attEl.value = String(this.state.settings.maxAttempts);
+
+        const timEl = document.getElementById('opt-timer');
+        timEl.innerHTML = Object.entries(d.timerOpts).map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('');
+        timEl.value = String(this.state.settings.timerSeconds);
+
+        const thmEl = document.getElementById('opt-theme');
+        thmEl.innerHTML = Object.entries(d.themeOpts).map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('');
+        thmEl.value = this.state.theme || 'cyberpunk';
+
+        const hntEl = document.getElementById('opt-hints');
+        hntEl.innerHTML = Object.entries(d.hintsPolicyOpts).map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('');
+        hntEl.value = this.state.settings.hintsPolicy || 'mixed';
+      },
+
+      renderPaidHintToggles() {
+        const d = this.getDict();
+        const box = document.getElementById('paid-hints-toggles');
+        const checked = new Set(Array.from(box.querySelectorAll('input:checked')).map(c => c.value));
+        if (box.children.length === 0) checked.add('custom');
+        box.innerHTML = ['flag','position','club','custom','emoji'].map(k => `
+          <label class="paid-toggle-pill">
+            <input type="checkbox" class="paid-hint-chk" value="${k}" ${checked.has(k) ? 'checked' : ''} />
+            <span>${d.paidNames[k]}</span>
+          </label>
+        `).join('');
+      },
+
+      setTheme(theme) {
+        this.state.theme = theme;
+        document.body.setAttribute('data-theme', theme);
+        this.saveState();
+      },
+
+      toggleSound() {
+        sfx.muted = !sfx.muted;
+        document.getElementById('sound-toggle-btn').textContent = sfx.muted ? '🔇' : '🔊';
+      },
+
+      setAccessibility(key, on) {
+        this.state.settings[key] = on;
+        this.applyThemeAndSettings();
+        this.saveState();
+      },
+
+      updateSetting(key, val) {
+        this.state.settings[key] = val;
+        this.saveState();
+      },
+
+      applyThemeAndSettings() {
+        const s = this.state.settings;
+        document.body.setAttribute('data-theme', this.state.theme || 'cyberpunk');
+        document.body.classList.toggle('color-blind', !!s.colorBlind);
+        document.body.classList.toggle('high-contrast', !!s.highContrast);
+        document.body.classList.toggle('large-text', !!s.largeText);
+
+        document.getElementById('opt-hard').checked = !!s.hardMode;
+        document.getElementById('opt-cb').checked = !!s.colorBlind;
+        document.getElementById('opt-hc').checked = !!s.highContrast;
+        document.getElementById('opt-lt').checked = !!s.largeText;
+      },
+
+      showScreen(id) {
+        this.stopTimer();
+        if (document.activeElement && ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+          document.activeElement.blur();
+        }
+        this.state.screen = id;
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById('screen-' + id);
+        if (target) target.classList.add('active');
+
+        const qBar = document.getElementById('turn-queue-bar');
+        qBar.style.display = (this.state.match.active && ['admin','curtain','arena','result'].includes(id)) ? 'flex' : 'none';
+
+        if (id === 'home') this.updateResumeBanner();
+        if (id === 'setup') this.renderPlayerSetup();
+        if (id === 'wheel') this.renderWheelScreen();
+        if (id === 'admin') this.renderAdminScreen(true);
+        if (id === 'arena') this.renderArena();
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        this.saveState();
+      },
+
+      goHome() {
+        this.stopTimer();
+        this.showScreen('home');
+      },
+
+      updateResumeBanner() {
+        const banner = document.getElementById('resume-banner');
+        if (!banner) return;
+        if (this.state.match.active) {
+          banner.classList.add('visible');
+          document.getElementById('resume-banner-sub').textContent =
+            this.t('resumeSub', { r: this.state.match.roundIndex + 1, tot: this.state.match.totalRounds });
+        } else {
+          banner.classList.remove('visible');
+        }
+      },
+
+      resumeMatch() {
+        if (!this.state.match.active) return;
+        this.renderTurnQueue();
+        if (this.state.match.vault?.locked) this.showCurtainForCurrentTurn();
+        else this.showScreen('admin');
+      },
+
+      openModal(id) {
+        if (id === 'stats-modal') this.renderStatsModal();
+        if (id === 'scoreboard-modal') this.renderScoreboardModal();
+        document.getElementById(id).classList.add('open');
+      },
+      closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      },
+
+      /* Mode Selection */
+      renderModes() {
+        const d = this.getDict();
+        const grid = document.getElementById('mode-grid');
+        grid.innerHTML = '';
+        const selectedMeta = d.modes[this.state.mode] || d.modes.classic;
+        document.getElementById('selected-mode-label').textContent = selectedMeta.name;
+
+        MODES_META.forEach(m => {
+          const txt = d.modes[m.id];
+          const pUnit = m.players === '1' ? d.ui.playerSingular : d.ui.playerPlural;
+          const card = document.createElement('div');
+          card.className = 'mode-card' + (this.state.mode === m.id ? ' selected' : '');
+          card.onclick = () => {
+            this.state.mode = m.id;
+            this.renderModes();
+            this.saveState();
+          };
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:1.45rem;">${m.icon}</span>
+              <span class="mode-badge">${m.players} ${pUnit}</span>
+            </div>
+            <strong style="font-size:0.95rem;">${txt.name}</strong>
+            <span style="font-size:0.8rem;color:var(--muted);line-height:1.4;">${txt.desc}</span>
+          `;
+          grid.appendChild(card);
+        });
+      },
+
+      startSetupFromHome() {
+        if (this.state.mode === 'bot') {
+          this.state.players = [
+            { id: 'p1', name: 'O‘yinchi 1', avatar: '🎮', color: COLORS[0], score: 0, streak: 0, peekAttempts: 0, eliminated: false, team: 0 },
+            { id: 'bot', name: 'AI Boshlovchi', avatar: '🤖', color: COLORS[4], score: 0, streak: 0, peekAttempts: 0, eliminated: false, team: 1, isBot: true }
+          ];
+        } else {
+          const min = (this.state.mode === 'elimination' || this.state.mode === 'team') ? 4 : (this.state.mode === 'speed' ? 3 : 2);
+          this.state.players = this.state.players.filter(p => !p.isBot);
+          if (this.state.players.length < min) this.setPlayerCount(min);
+        }
+        this.showScreen('setup');
+      },
+
+      quickOpenAdmin() {
+        if (!this.state.match.active) {
+          this.startSetupFromHome();
+          return;
+        }
+        if (this.state.match.vault && this.state.match.vault.locked) {
+          this.openPinModal('unlock_vault');
+        } else {
+          this.showScreen('admin');
+        }
+      },
+
+      /* Player Setup */
+      setPlayerCount(n) {
+        const count = parseInt(n, 10);
+        document.getElementById('player-count-val').textContent = count;
+        const defaults = ['Islom','Anvar','Dilnoza','Jasur','Malika','Sardor','Madina','Bobur','Zarina','Timur'];
+        while (this.state.players.length < count) {
+          const i = this.state.players.length;
+          this.state.players.push({
+            id: 'p' + (i + 1) + '_' + Date.now().toString(36).slice(-3),
+            name: defaults[i] || ('O‘yinchi ' + (i + 1)),
+            avatar: AVATARS[i % AVATARS.length],
+            color: COLORS[i % COLORS.length],
+            score: 0, streak: 0, peekAttempts: 0, eliminated: false,
+            team: i % 2
+          });
+        }
+        while (this.state.players.length > count) this.state.players.pop();
+        this.renderPlayerSetup();
+      },
+
+      randomizePlayerDefaults() {
+        this.state.players.forEach((p, idx) => {
+          if (p.isBot) return;
+          p.avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+          p.color = COLORS[(idx + Math.floor(Math.random() * COLORS.length)) % COLORS.length];
+        });
+        this.renderPlayerSetup();
+      },
+
+      renderPlayerSetup() {
+        const d = this.getDict();
+        const mMeta = MODES_META.find(x => x.id === this.state.mode);
+        const mTxt = d.modes[this.state.mode];
+        document.getElementById('setup-mode-desc').textContent = `${mMeta.icon} ${mTxt.name} (${mMeta.players})`;
+
+        const isBot = this.state.mode === 'bot';
+        document.getElementById('player-count-group').style.display = isBot ? 'none' : 'flex';
+        document.getElementById('cycles-group').style.display = isBot ? 'none' : 'flex';
+        document.getElementById('bot-diff-group').style.display = isBot ? 'flex' : 'none';
+
+        const slider = document.getElementById('player-count-slider');
+        const minP = (this.state.mode === 'elimination' || this.state.mode === 'team') ? 4 : (this.state.mode === 'speed' ? 3 : 2);
+        slider.min = minP;
+        if (!isBot && this.state.players.length < minP) this.setPlayerCount(minP);
+        slider.value = this.state.players.length;
+        document.getElementById('player-count-val').textContent = this.state.players.length;
+
+        const list = document.getElementById('player-setup-list');
+        list.innerHTML = '';
+        this.state.players.forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = 'player-card';
+          card.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="avatar-dot" style="background:${p.color};width:34px;height:34px;font-size:1.15rem;">${p.avatar}</div>
+              <input type="text" value="${escHtml(p.name)}" ${p.isBot ? 'disabled' : ''} maxlength="16"
+                oninput="app.state.players[${idx}].name = this.value.trim() || 'O‘yinchi ${idx+1}'" />
+            </div>
+            ${this.state.mode === 'team' ? `
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm ${p.team===0?'btn-primary':''}" style="flex:1;" onclick="app.setPlayerTeam(${idx},0)">${d.ui.teamCyan}</button>
+                <button class="btn btn-sm ${p.team===1?'btn-magenta':''}" style="flex:1;" onclick="app.setPlayerTeam(${idx},1)">${d.ui.teamMagenta}</button>
+              </div>` : ''}
+            ${p.isBot ? `<div style="font-size:0.78rem;color:var(--muted);">${d.ui.botDesc}</div>` : `
+              <div class="emoji-strip">
+                ${AVATARS.slice(0, 12).map(a => `<button class="mini-chip ${p.avatar===a?'active':''}" onclick="app.setPlayerAvatar(${idx},'${a}')">${a}</button>`).join('')}
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${COLORS.map(c => `<div class="color-dot ${p.color===c?'active':''}" style="background:${c};" onclick="app.setPlayerColor(${idx},'${c}')"></div>`).join('')}
+              </div>`}
+          `;
+          list.appendChild(card);
+        });
+      },
+
+      setPlayerAvatar(i, a) { this.state.players[i].avatar = a; this.renderPlayerSetup(); },
+      setPlayerColor(i, c) { this.state.players[i].color = c; this.renderPlayerSetup(); },
+      setPlayerTeam(i, t) { this.state.players[i].team = t; this.renderPlayerSetup(); },
+
+      proceedFromSetup() {
+        if (this.state.mode === 'team') {
+          const t0 = this.state.players.filter(p => p.team === 0).length;
+          const t1 = this.state.players.filter(p => p.team === 1).length;
+          if (t0 === 0 || t1 === 0) {
+            this.toast(this.t('needTeamPlayer'));
+            return;
+          }
+        }
+        this.state.players.forEach(p => { p.score = 0; p.streak = 0; p.peekAttempts = 0; p.eliminated = false; });
+        if (this.state.mode === 'bot') {
+          this.startBotMatch(0);
+          return;
+        }
+        this.state.match.turnOrder = this.state.players.map((_, i) => i);
+        this.showScreen('wheel');
+      },
+
+      /* Turn Wheel */
+      renderWheelScreen() {
+        this.drawWheel();
+        const list = document.getElementById('wheel-order-list');
+        list.innerHTML = '';
+        this.state.match.turnOrder.forEach((pIdx, pos) => {
+          const p = this.state.players[pIdx];
+          const row = document.createElement('div');
+          row.className = 'score-row';
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span>${pos === 0 ? '👑' : '#' + (pos + 1)}</span>
+              <div class="avatar-dot" style="background:${p.color}">${p.avatar}</div>
+              <strong>${escHtml(p.name)}</strong>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-sm" ${pos===0?'disabled':''} onclick="app.moveOrder(${pos},-1)">↑</button>
+              <button class="btn btn-sm" ${pos===this.state.match.turnOrder.length-1?'disabled':''} onclick="app.moveOrder(${pos},1)">↓</button>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+      },
+
+      moveOrder(pos, delta) {
+        const arr = this.state.match.turnOrder;
+        const swap = pos + delta;
+        [arr[pos], arr[swap]] = [arr[swap], arr[pos]];
+        this.renderWheelScreen();
+      },
+
+      drawWheel() {
+        const canvas = document.getElementById('turn-wheel-canvas');
+        const ctx = canvas.getContext('2d');
+        const order = this.state.match.turnOrder;
+        const n = order.length;
+        const cx = 150, cy = 150, r = 142;
+        ctx.clearRect(0, 0, 300, 300);
+        const arc = (2 * Math.PI) / n;
+        for (let i = 0; i < n; i++) {
+          const p = this.state.players[order[i]];
+          const start = this.wheelAngle + i * arc;
+          const end = start + arc;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, start, end);
+          ctx.closePath();
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0b0f1f';
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(start + arc / 2);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#04101a';
+          ctx.font = 'bold 13px Poppins, sans-serif';
+          ctx.fillText(`${p.avatar} ${p.name.slice(0,10)}`, r - 12, 5);
+          ctx.restore();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, 22, 0, 2 * Math.PI);
+        ctx.fillStyle = '#0b0f1f';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      },
+
+      spinWheel() {
+        const btn = document.getElementById('spin-wheel-btn');
+        btn.disabled = true;
+        sfx.key();
+        const extra = 6 * Math.PI + Math.random() * 4 * Math.PI;
+        const start = this.wheelAngle;
+        const duration = 2000;
+        const t0 = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - t0) / duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          this.wheelAngle = start + extra * ease;
+          this.drawWheel();
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            const arr = [...this.state.match.turnOrder];
+            for (let i = arr.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            this.state.match.turnOrder = arr;
+            this.renderWheelScreen();
+            sfx.win();
+            btn.disabled = false;
+            this.toast(this.t('firstKeeperToast', { name: this.state.players[arr[0]].name }));
+          }
+        };
+        requestAnimationFrame(step);
+      },
+
+      /* Match Start */
+      beginMatch() {
+        const n = this.state.players.length;
+        this.state.match = {
+          active: true,
+          roundIndex: 0,
+          totalRounds: this.state.mode === 'elimination' ? (n - 1) : (n * (this.state.settings.cycles || 1)),
+          keeperIdx: this.state.match.turnOrder[0],
+          turnOrder: this.state.match.turnOrder,
+          vault: null,
+          boards: {},
+          activeGuesserOrder: [],
+          activeGuesserCursor: 0,
+          pinFails: 0,
+          pinCooldownUntil: 0,
+          teamChat: []
+        };
+        this.renderTurnQueue();
+        this.showScreen('admin');
+      },
+
+      async startBotMatch(nextRoundIdx = 0) {
+        const diff = this.state.settings.botDifficulty || 'medium';
+        const pool = BOT_BANK[diff] || BOT_BANK.medium;
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const salt = Math.random().toString(36).slice(2, 10);
+        const pin = '9999';
+        const pinHash = await hashPin(pin, salt);
+        const word = pick.word.toUpperCase();
+        const script = /[\u0400-\u04FF]/.test(word) ? 'cyrillic' : 'latin';
+        this.kbScript = script;
+
+        const isUz = this.state.lang === 'uz';
+        this.state.match = {
+          active: true,
+          roundIndex: nextRoundIdx,
+          totalRounds: 5,
+          keeperIdx: 1,
+          turnOrder: [1, 0],
+          vault: {
+            wordBlob: obfuscateWord(word, pin + salt),
+            evalToken: btoa(unescape(encodeURIComponent(obfuscateWord(word, salt + 'eval')))),
+            wordLen: Array.from(word).length,
+            script,
+            salt,
+            pinHash,
+            locked: true,
+            hints: {
+              category: pick.cat,
+              flag: pick.flag,
+              position: pick.pos,
+              club: pick.club,
+              custom: isUz ? pick.customUz : pick.customEn,
+              emoji: pick.emoji
+            },
+            paidHints: diff === 'hard' ? ['custom', 'club'] : ['custom']
+          },
+          boards: {},
+          activeGuesserOrder: ['p1'],
+          activeGuesserCursor: 0,
+          pinFails: 0,
+          pinCooldownUntil: 0,
+          teamChat: []
+        };
+        this.initRoundBoards();
+        this.renderTurnQueue();
+        this.showScreen('arena');
+        this.toast(this.t('botLockedToast', { len: Array.from(word).length }));
+      },
+
+      renderTurnQueue() {
+        const bar = document.getElementById('turn-queue-bar');
+        bar.innerHTML = '';
+        const keeperId = this.state.players[this.state.match.keeperIdx]?.id;
+        const activeTarget = this.state.match.activeGuesserOrder[this.state.match.activeGuesserCursor];
+        this.state.match.turnOrder.forEach(idx => {
+          const p = this.state.players[idx];
+          if (!p) return;
+          const isKeeper = p.id === keeperId;
+          const isActive = !isKeeper && (this.state.screen === 'arena') && (activeTarget === p.id || activeTarget === ('team_' + p.team));
+          const chip = document.createElement('div');
+          chip.className = 'queue-chip' + (isKeeper ? ' keeper' : '') + (isActive ? ' active-turn' : '') + (p.eliminated ? ' eliminated' : '');
+          chip.innerHTML = `
+            <div class="avatar-dot" style="background:${p.color}">${p.avatar}</div>
+            <span>${escHtml(p.name)}</span>
+            ${isKeeper ? '<span>👑</span>' : `<span style="color:var(--accent-1);font-weight:700;">${p.score}</span>`}
+          `;
+          bar.appendChild(chip);
+        });
+      },
+
+      /* Admin Panel */
+      renderAdminScreen(resetFields = true) {
+        const keeper = this.state.players[this.state.match.keeperIdx];
+        document.getElementById('keeper-subtitle').textContent =
+          this.t('roundKeeperMeta', { r: this.state.match.roundIndex + 1, tot: this.state.match.totalRounds, av: keeper.avatar, name: keeper.name });
+        document.getElementById('vault-status-pill').className = 'vault-lock-badge open';
+        document.getElementById('vault-status-pill').textContent = this.t('unlockedBadge');
+        document.getElementById('vault-door-icon').classList.remove('spin-lock');
+
+        if (resetFields) {
+          document.getElementById('secret-word-input').value = '';
+          document.getElementById('secret-word-input').type = 'text';
+          document.getElementById('keeper-pin-input').value = '';
+          document.getElementById('keeper-pin-input').type = 'password';
+          document.getElementById('hint-category').value = '';
+          document.getElementById('hint-position').value = '';
+          document.getElementById('hint-club').value = '';
+          document.getElementById('hint-emoji').value = '';
+          document.getElementById('hint-custom').value = '';
+          document.getElementById('flag-search').value = '';
+          this.pickFlag('');
+          this.onSecretWordInput('');
+        }
+      },
+
+      toggleSecretVisibility() {
+        const inp = document.getElementById('secret-word-input');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      },
+      togglePinVisibility() {
+        const inp = document.getElementById('keeper-pin-input');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      },
+
+      onSecretWordInput(val) {
+        const clean = val.trim().toUpperCase();
+        const len = Array.from(clean).length;
+        document.getElementById('secret-len-badge').textContent = `${len} ${this.t('letterUnit')}`;
+      },
+
+      getCountryLabel(flagCode) {
+        if (!flagCode) return this.t('none');
+        const found = COUNTRIES.find(c => c.flag === flagCode);
+        if (!found) return flagCode;
+        const name = this.state.lang === 'uz' ? found.uz : found.en;
+        return `${found.flag} ${name}`;
+      },
+
+      renderFlagPicker(query) {
+        const box = document.getElementById('flag-picker');
+        if (!box) return;
+        const q = (query || '').toLowerCase().trim();
+        const filtered = COUNTRIES.filter(c => c.uz.toLowerCase().includes(q) || c.en.toLowerCase().includes(q) || c.flag.includes(q));
+        box.innerHTML = `<div class="flag-option ${this.selectedFlag === '' ? 'active' : ''}" onclick="app.pickFlag('')">${this.t('none')}</div>` +
+          filtered.map(c => {
+            const label = this.state.lang === 'uz' ? `${c.flag} ${c.uz}` : `${c.flag} ${c.en}`;
+            return `<div class="flag-option ${this.selectedFlag === c.flag ? 'active' : ''}" onclick="app.pickFlag('${c.flag}')">${escHtml(label)}</div>`;
+          }).join('');
+      },
+      pickFlag(flagCode) {
+        this.selectedFlag = flagCode;
+        document.getElementById('selected-flag-preview').textContent = this.getCountryLabel(flagCode);
+        this.renderFlagPicker(document.getElementById('flag-search').value);
+      },
+
+      prefillSampleWord() {
+        document.getElementById('secret-word-input').value = 'MARADONA';
+        this.onSecretWordInput('MARADONA');
+        document.getElementById('hint-category').value = 'footballer';
+        document.getElementById('hint-position').value = 'amf';
+        document.getElementById('hint-club').value = '🔵 Napoli';
+        document.getElementById('hint-emoji').value = '⚽🇦🇷🖐';
+        document.getElementById('hint-custom').value = this.state.lang === 'uz' ? 'Xudoning qo‘li goli' : 'Hand of God';
+        this.pickFlag('🇦🇷');
+        document.getElementById('keeper-pin-input').value = '4821';
+      },
+
+      async saveAndLockVault() {
+        const rawWord = document.getElementById('secret-word-input').value.trim().toUpperCase();
+        const pin = document.getElementById('keeper-pin-input').value.trim();
+        const lettersOnly = /^[\p{L}]{3,15}$/u;
+
+        if (!lettersOnly.test(rawWord)) {
+          const box = document.getElementById('secret-word-box');
+          box.classList.remove('shake');
+          void box.offsetWidth;
+          box.classList.add('shake');
+          sfx.error();
+          this.toast(this.t('invalidWordToast'));
+          return;
+        }
+        if (!/^\d{4}$/.test(pin)) {
+          sfx.error();
+          this.toast(this.t('invalidPinToast'));
+          return;
+        }
+
+        const salt = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        const pinHash = await hashPin(pin, salt);
+        const script = /[\u0400-\u04FF]/.test(rawWord) ? 'cyrillic' : 'latin';
+        const paidHints = Array.from(document.querySelectorAll('.paid-hint-chk:checked')).map(c => c.value);
+
+        this.state.match.vault = {
+          wordBlob: obfuscateWord(rawWord, pin + salt),
+          evalToken: btoa(unescape(encodeURIComponent(obfuscateWord(rawWord, salt + 'eval')))),
+          wordLen: Array.from(rawWord).length,
+          script,
+          salt,
+          pinHash,
+          locked: true,
+          hints: {
+            category: document.getElementById('hint-category').value,
+            flag: this.selectedFlag,
+            position: document.getElementById('hint-position').value,
+            club: document.getElementById('hint-club').value.trim(),
+            custom: document.getElementById('hint-custom').value.trim(),
+            emoji: document.getElementById('hint-emoji').value.trim()
+          },
+          paidHints
+        };
+        this.state.match.pinFails = 0;
+        this.state.match.pinCooldownUntil = 0;
+
+        document.getElementById('secret-word-input').value = '';
+        document.getElementById('keeper-pin-input').value = '';
+
+        document.getElementById('vault-door-icon').classList.add('spin-lock');
+        document.getElementById('vault-status-pill').className = 'vault-lock-badge locked';
+        document.getElementById('vault-status-pill').textContent = this.t('lockedBadge');
+        sfx.lock();
+
+        this.initRoundBoards();
+        this.kbScript = script;
+
+        setTimeout(() => this.showCurtainForCurrentTurn(), 620);
+      },
+
+      getSecretWord() {
+        const v = this.state.match.vault;
+        if (!v || !v.evalToken) return '';
+        const inner = decodeURIComponent(escape(atob(v.evalToken)));
+        return deobfuscateWord(inner, v.salt + 'eval');
+      },
+
+      initRoundBoards() {
+        const m = this.state.match;
+        const keeperId = this.state.players[m.keeperIdx].id;
+        m.boards = {};
+
+        if (this.state.mode === 'team') {
+          m.activeGuesserOrder = ['team_0', 'team_1'];
+          m.activeGuesserOrder.forEach(tid => {
+            m.boards[tid] = { guesses: [], evals: [], current: '', solved: false, failed: false, timeMs: 0, unlockedHints: [] };
+          });
+        } else {
+          const guessers = this.state.players.filter(p => p.id !== keeperId && !p.eliminated);
+          m.activeGuesserOrder = guessers.map(p => p.id);
+          guessers.forEach(p => {
+            m.boards[p.id] = { guesses: [], evals: [], current: '', solved: false, failed: false, timeMs: 0, unlockedHints: [] };
+          });
+        }
+        m.activeGuesserCursor = 0;
+        m.teamChat = [];
+      },
+
+      showCurtainForCurrentTurn() {
+        const m = this.state.match;
+        const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+        if (!targetId) {
+          this.finishRound(false, null);
+          return;
+        }
+        if (this.state.mode === 'bot') {
+          this.showScreen('arena');
+          return;
+        }
+        if (targetId.startsWith('team_')) {
+          const tName = targetId === 'team_0' ? this.t('teamCyan') : this.t('teamMagenta');
+          document.getElementById('curtain-avatar').textContent = targetId === 'team_0' ? '🔷' : '🟣';
+          document.getElementById('curtain-title').textContent = this.t('curtainTeamTitle', { team: tName });
+          document.getElementById('curtain-desc').textContent = this.t('curtainTeamDesc');
+        } else {
+          const p = this.state.players.find(x => x.id === targetId);
+          document.getElementById('curtain-avatar').textContent = p.avatar;
+          document.getElementById('curtain-title').textContent = this.t('curtainPlayerTitle', { name: p.name });
+          document.getElementById('curtain-desc').textContent = this.t('curtainPlayerDesc', { len: m.vault.wordLen });
+        }
+        this.showScreen('curtain');
+      },
+
+      revealFromCurtain() {
+        this.showScreen('arena');
+      },
+
+      /* Game Arena */
+      renderArena() {
+        const m = this.state.match;
+        const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+        const board = m.boards[targetId];
+        if (!board) return;
+        if (!board.unlockedHints) board.unlockedHints = [];
+
+        const d = this.getDict();
+        const avEl = document.getElementById('arena-player-avatar');
+        const nameEl = document.getElementById('arena-player-name');
+        if (targetId.startsWith('team_')) {
+          const isCyan = targetId === 'team_0';
+          avEl.style.background = isCyan ? COLORS[0] : COLORS[1];
+          avEl.textContent = isCyan ? '🔷' : '🟣';
+          nameEl.textContent = isCyan ? d.ui.teamCyan : d.ui.teamMagenta;
+          document.getElementById('team-chat-box').style.display = 'flex';
+          this.renderTeamChat();
+        } else {
+          const p = this.state.players.find(x => x.id === targetId);
+          avEl.style.background = p.color;
+          avEl.textContent = p.avatar;
+          nameEl.textContent = p.name;
+          document.getElementById('team-chat-box').style.display = 'none';
+        }
+
+        const modeName = d.modes[this.state.mode]?.name || '';
+        document.getElementById('arena-round-meta').textContent =
+          `Raund ${m.roundIndex + 1}/${m.totalRounds} • ${modeName}${this.state.settings.hardMode ? ' • 🔥' : ''}`;
+
+        const effectiveMax = Math.max(1, this.state.settings.maxAttempts - board.unlockedHints.length);
+        const displayAtt = Math.min(effectiveMax, board.guesses.length + 1);
+        document.getElementById('arena-attempt-pill').textContent = `${d.ui.attemptLabel} ${displayAtt}/${effectiveMax}`;
+
+        this.renderHintBar(board);
+        this.renderBoard(board);
+        this.renderKeyboard(board);
+        this.renderTurnQueue();
+        this.startTimer();
+      },
+
+      renderHintBar(board) {
+        const d = this.getDict();
+        const bar = document.getElementById('arena-hint-bar');
+        const policy = this.state.settings.hintsPolicy;
+        const v = this.state.match.vault;
+        bar.innerHTML = '';
+
+        const lenPill = document.createElement('div');
+        lenPill.className = 'hint-pill';
+        lenPill.innerHTML = `🔤 <strong>${v.wordLen} ${d.ui.letterUnit}</strong>`;
+        bar.appendChild(lenPill);
+
+        if (policy === 'off') return;
+
+        const entries = [
+          { key: 'category', icon: '🏷', label: d.ui.hintCategory, val: v.hints.category ? (d.cats[v.hints.category] || v.hints.category) : '' },
+          { key: 'flag', icon: '🌍', label: d.ui.hintFlag, val: v.hints.flag ? this.getCountryLabel(v.hints.flag) : '' },
+          { key: 'position', icon: '🎯', label: d.ui.hintPos, val: v.hints.position ? (d.positions[v.hints.position] || v.hints.position) : '' },
+          { key: 'club', icon: '🏟', label: d.ui.hintClub, val: v.hints.club },
+          { key: 'emoji', icon: '🖼', label: d.ui.hintEmoji, val: v.hints.emoji },
+          { key: 'custom', icon: '📝', label: d.ui.hintCustom, val: v.hints.custom }
+        ];
+
+        entries.forEach(e => {
+          if (!e.val) return;
+          const isPaid = policy === 'mixed' && v.paidHints.includes(e.key) && !board.unlockedHints.includes(e.key);
+          const pill = document.createElement('div');
+          pill.className = 'hint-pill' + (isPaid ? ' paid' : '');
+          if (isPaid) {
+            pill.innerHTML = `🔒 ${e.icon} ${escHtml(e.label)} ${d.ui.buyHintCost}`;
+            pill.onclick = () => this.unlockPaidHint(e.key);
+          } else {
+            pill.innerHTML = `${e.icon} ${escHtml(e.val)}`;
+          }
+          bar.appendChild(pill);
+        });
+      },
+
+      unlockPaidHint(key) {
+        const m = this.state.match;
+        const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+        const board = m.boards[targetId];
+        if (!board.unlockedHints) board.unlockedHints = [];
+        const effectiveMax = this.state.settings.maxAttempts - board.unlockedHints.length;
+        if (board.guesses.length >= effectiveMax - 1) {
+          this.toast(this.t('notEnoughAttToast'));
+          return;
+        }
+        board.unlockedHints.push(key);
+        sfx.key();
+        this.renderArena();
+        this.toast(this.t('hintUnlockedToast'));
+      },
+
+      renderBoard(boardArg) {
+        const m = this.state.match;
+        const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+        const board = boardArg || m.boards[targetId];
+        if (!board) return;
+        const len = m.vault.wordLen;
+        const rows = Math.max(1, this.state.settings.maxAttempts - (board.unlockedHints?.length || 0));
+
+        // Fit both viewport width AND viewport height cleanly on phones without scrolling
+        const availW = Math.min(window.innerWidth - 36, 560);
+        const availH = Math.max(160, window.innerHeight - 385);
+        const byW = Math.floor((availW - (len - 1) * 4) / len);
+        const byH = Math.floor((availH - (rows - 1) * 4) / rows);
+        const tileSize = Math.max(24, Math.min(48, byW, byH));
+
+        const container = document.getElementById('board-container');
+        container.style.setProperty('--tile-size', tileSize + 'px');
+        container.innerHTML = '';
+
+        for (let r = 0; r < rows; r++) {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'board-row';
+          rowEl.id = `board-row-${r}`;
+          rowEl.style.gridTemplateColumns = `repeat(${len}, ${tileSize}px)`;
+
+          const isPast = r < board.guesses.length;
+          const isCurrent = r === board.guesses.length;
+          const letters = isPast ? Array.from(board.guesses[r]) : (isCurrent ? Array.from(board.current) : []);
+          const evalRow = isPast ? board.evals[r] : [];
+
+          for (let c = 0; c < len; c++) {
+            const tile = document.createElement('div');
+            let cls = 'tile';
+            const ch = letters[c] || '';
+            if (ch && !isPast) cls += ' filled';
+            if (isPast && evalRow[c]) cls += ' ' + evalRow[c];
+            tile.className = cls;
+            tile.textContent = ch;
+            if (isPast && evalRow[c]) {
+              const mark = document.createElement('span');
+              mark.className = 'cb-mark';
+              mark.textContent = evalRow[c] === 'green' ? '✓' : (evalRow[c] === 'yellow' ? '~' : '✗');
+              tile.appendChild(mark);
+            }
+            rowEl.appendChild(tile);
+          }
+          container.appendChild(rowEl);
+        }
+      },
+
+      toggleKeyboardScript() {
+        this.kbScript = this.kbScript === 'latin' ? 'cyrillic' : 'latin';
+        const board = this.state.match.boards[this.state.match.activeGuesserOrder[this.state.match.activeGuesserCursor]];
+        this.renderKeyboard(board);
+      },
+
+      renderKeyboard(boardArg) {
+        const m = this.state.match;
+        const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+        const board = boardArg || m.boards[targetId];
+        const keyStates = {};
+        const rank = { gray: 1, yellow: 2, green: 3 };
+
+        if (board) {
+          board.guesses.forEach((g, r) => {
+            const letters = Array.from(g);
+            board.evals[r].forEach((st, c) => {
+              const ch = letters[c];
+              if (!keyStates[ch] || rank[st] > rank[keyStates[ch]]) keyStates[ch] = st;
+            });
+          });
+        }
+
+        const layout = this.kbScript === 'cyrillic' ? KB_CYRILLIC : KB_LATIN;
+        const kb = document.getElementById('onscreen-keyboard');
+        kb.innerHTML = '';
+        layout.forEach(row => {
+          const rEl = document.createElement('div');
+          rEl.className = 'kb-row';
+          row.forEach(k => {
+            const btn = document.createElement('button');
+            const isWide = k === 'ENTER' || k === '⌫';
+            btn.className = 'kb-key' + (isWide ? ' wide' : '') + (k === 'ENTER' ? ' enter-key' : '') + (keyStates[k] ? ' ' + keyStates[k] : '');
+            btn.textContent = k === 'ENTER' ? '↵' : k;
+            btn.setAttribute('aria-label', k);
+            btn.onclick = () => this.handleKeyInput(k);
+            rEl.appendChild(btn);
+          });
+          kb.appendChild(rEl);
+        });
+      },
+
+      bindPhysicalKeyboard() {
+        window.addEventListener('keydown', (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+          // Support physical digits on PIN modal
+          if (document.getElementById('pin-modal').classList.contains('open')) {
+            if (/^\d$/.test(e.key)) this.pinKey(e.key);
+            else if (e.key === 'Backspace') this.pinClear();
+            else if (e.key === 'Enter') { e.preventDefault(); this.submitPin(); }
+            else if (e.key === 'Escape') this.closeModal('pin-modal');
+            return;
+          }
+
+          if (this.state.screen !== 'arena') return;
+          if (document.querySelector('.modal-backdrop.open')) return;
+          if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            this.handleKeyInput('ENTER');
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            this.handleKeyInput('⌫');
+          } else if (/^[\p{L}]$/u.test(e.key)) {
+            this.handleKeyInput(e.key.toUpperCase());
+          }
+        });
+      },
+
+      handleKeyInput(key) {
+        if (this.isAnimatingRow || this.state.screen !== 'arena') return;
+        const m = this.state.match;
+        const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+        const board = m.boards[targetId];
+        if (!board || board.solved || board.failed) return;
+
+        const len = m.vault.wordLen;
+        if (key === '⌫') {
+          const arr = Array.from(board.current);
+          arr.pop();
+          board.current = arr.join('');
+          sfx.key();
+          this.renderBoard(board);
+        } else if (key === 'ENTER') {
+          this.submitGuess();
+        } else {
+          const arr = Array.from(board.current);
+          if (arr.length < len) {
+            board.current += key.toUpperCase();
+            sfx.key();
+            this.renderBoard(board);
+          }
+        }
+      },
+
+      validateHardMode(guess, board) {
+        const gArr = Array.from(guess);
+        const mustContain = {};
+        for (let r = 0; r < board.guesses.length; r++) {
+          const prev = Array.from(board.guesses[r]);
+          const ev = board.evals[r];
+          const rowCounts = {};
+          for (let c = 0; c < prev.length; c++) {
+            if (ev[c] === 'green') {
+              if (gArr[c] !== prev[c]) return this.t('hardPosErr', { pos: c + 1, ch: prev[c] });
+              rowCounts[prev[c]] = (rowCounts[prev[c]] || 0) + 1;
+            } else if (ev[c] === 'yellow') {
+              rowCounts[prev[c]] = (rowCounts[prev[c]] || 0) + 1;
+            }
+          }
+          for (const [ch, cnt] of Object.entries(rowCounts)) {
+            mustContain[ch] = Math.max(mustContain[ch] || 0, cnt);
+          }
+        }
+        const gCounts = {};
+        gArr.forEach(ch => gCounts[ch] = (gCounts[ch] || 0) + 1);
+        for (const [ch, cnt] of Object.entries(mustContain)) {
+          if ((gCounts[ch] || 0) < cnt) return this.t('hardContainErr', { cnt, ch });
+        }
+        return null;
+      },
+
+      submitGuess() {
+        const m = this.state.match;
+        const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+        const board = m.boards[targetId];
+        const len = m.vault.wordLen;
+        const guessArr = Array.from(board.current.toUpperCase());
+
+        if (guessArr.length !== len) {
+          const rowEl = document.getElementById(`board-row-${board.guesses.length}`);
+          if (rowEl) { rowEl.classList.remove('shake'); void rowEl.offsetWidth; rowEl.classList.add('shake'); }
+          sfx.error();
+          this.toast(this.t('wordLenError', { len }));
+          return;
+        }
+
+        if (this.state.settings.hardMode) {
+          const err = this.validateHardMode(board.current.toUpperCase(), board);
+          if (err) { sfx.error(); this.toast(err); return; }
+        }
+
+        const secret = this.getSecretWord();
+        const ev = evaluateGuess(board.current.toUpperCase(), secret);
+        const rowIdx = board.guesses.length;
+
+        guessArr.forEach(ch => {
+          this.career.letterCounts[ch] = (this.career.letterCounts[ch] || 0) + 1;
+        });
+
+        board.guesses.push(board.current.toUpperCase());
+        board.evals.push(ev);
+        board.current = '';
+        board.timeMs += Math.max(500, Date.now() - this.turnStartMs);
+
+        this.stopTimer();
+        this.isAnimatingRow = true;
+        this.renderBoard(board);
+
+        const rowEl = document.getElementById(`board-row-${rowIdx}`);
+        if (rowEl) {
+          Array.from(rowEl.children).forEach((tile, idx) => {
+            tile.style.animationDelay = `${idx * 85}ms`;
+            tile.classList.add('flip');
+            sfx.flip(idx);
+          });
+        }
+
+        const flipTotalMs = len * 85 + 400;
+        setTimeout(() => {
+          this.isAnimatingRow = false;
+          this.renderKeyboard(board);
+          this.saveState();
+
+          const solved = ev.every(x => x === 'green');
+          const maxRows = Math.max(1, this.state.settings.maxAttempts - (board.unlockedHints?.length || 0));
+
+          if (solved) {
+            board.solved = true;
+            this.handleBoardSolved(targetId, board);
+          } else if (board.guesses.length >= maxRows) {
+            board.failed = true;
+            this.toast(this.t('outOfAttempts'));
+            this.advanceAfterGuess(true);
+          } else {
+            this.advanceAfterGuess(false);
+          }
+        }, flipTotalMs);
+      },
+
+      handleBoardSolved(targetId) {
+        sfx.win();
+        launchConfetti();
+        if (this.state.mode === 'classic' || this.state.mode === 'team' || this.state.mode === 'bot') {
+          this.finishRound(true, targetId);
+        } else {
+          this.toast(this.t('solvedNextToast'));
+          this.advanceAfterGuess(true);
+        }
+      },
+
+      advanceAfterGuess() {
+        const m = this.state.match;
+        const stillPlaying = m.activeGuesserOrder.filter(id => !m.boards[id].solved && !m.boards[id].failed);
+
+        if (stillPlaying.length === 0) {
+          const anyWinner = m.activeGuesserOrder.find(id => m.boards[id].solved) || null;
+          this.finishRound(!!anyWinner, anyWinner);
+          return;
+        }
+
+        if (this.state.mode === 'bot' || m.activeGuesserOrder.length === 1) {
+          this.renderArena();
+          return;
+        }
+
+        let next = (m.activeGuesserCursor + 1) % m.activeGuesserOrder.length;
+        let guard = 0;
+        while ((m.boards[m.activeGuesserOrder[next]].solved || m.boards[m.activeGuesserOrder[next]].failed) && guard < 20) {
+          next = (next + 1) % m.activeGuesserOrder.length;
+          guard++;
+        }
+        m.activeGuesserCursor = next;
+        this.showCurtainForCurrentTurn();
+      },
+
+      /* Timer */
+      startTimer() {
+        this.stopTimer();
+        this.turnStartMs = Date.now();
+        const sec = this.state.settings.timerSeconds;
+        const pill = document.getElementById('arena-timer-pill');
+        if (!sec) { pill.style.display = 'none'; return; }
+        this.timerRemaining = sec;
+        pill.style.display = 'inline-flex';
+        pill.classList.remove('timer-warn');
+        pill.textContent = `⏱ ${this.timerRemaining}s`;
+        this.timerHandle = setInterval(() => {
+          this.timerRemaining--;
+          pill.textContent = `⏱ ${this.timerRemaining}s`;
+          if (this.timerRemaining <= 10) pill.classList.add('timer-warn');
+          if (this.timerRemaining <= 0) {
+            this.stopTimer();
+            sfx.error();
+            this.toast(this.t('timeUpToast'));
+            const m = this.state.match;
+            const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+            m.boards[targetId].timeMs += sec * 1000;
+            this.advanceAfterGuess();
+          }
+        }, 1000);
+      },
+
+      stopTimer() {
+        if (this.timerHandle) { clearInterval(this.timerHandle); this.timerHandle = null; }
+      },
+
+      /* Team Chat */
+      sendTeamNote() {
+        const inp = document.getElementById('team-chat-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const targetId = this.state.match.activeGuesserOrder[this.state.match.activeGuesserCursor];
+        const label = targetId === 'team_0' ? `🔷 ${this.t('teamCyan')}` : `🟣 ${this.t('teamMagenta')}`;
+        this.state.match.teamChat.push({ team: label, text: txt });
+        inp.value = '';
+        this.renderTeamChat();
+      },
+      renderTeamChat() {
+        const log = document.getElementById('team-chat-log');
+        log.innerHTML = this.state.match.teamChat.map(c => `<div><strong>${escHtml(c.team)}:</strong> ${escHtml(c.text)}</div>`).join('');
+        log.scrollTop = log.scrollHeight;
+      },
+
+      spawnReaction(emoji) {
+        const el = document.createElement('div');
+        el.className = 'floating-react';
+        el.textContent = emoji;
+        el.style.left = (15 + Math.random() * 70) + '%';
+        document.body.appendChild(el);
+        sfx.key();
+        setTimeout(() => el.remove(), 1600);
+      },
+
+      /* PIN Modal & Lock Logic */
+      openPinModal(purpose) {
+        this.pinPurpose = purpose;
+        this.pinBuffer = '';
+        this.updatePinDots();
+        document.getElementById('pin-modal-msg').textContent =
+          purpose === 'unlock_vault' ? this.t('pinOverrideMsg') : this.t('pinPeekMsg');
+        this.updatePinCooldownUI();
+        this.openModal('pin-modal');
+      },
+      pinKey(d) {
+        if (Date.now() < this.state.match.pinCooldownUntil) return;
+        if (this.pinBuffer.length >= 4) return;
+        this.pinBuffer += d;
+        sfx.key();
+        this.updatePinDots();
+      },
+      pinClear() {
+        this.pinBuffer = this.pinBuffer.slice(0, -1);
+        this.updatePinDots();
+      },
+      updatePinDots() {
+        document.querySelectorAll('#pin-dots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < this.pinBuffer.length));
+      },
+      updatePinCooldownUI() {
+        const msg = document.getElementById('pin-cooldown-msg');
+        if (!msg) return;
+        const left = Math.ceil((this.state.match.pinCooldownUntil - Date.now()) / 1000);
+        msg.textContent = left > 0 ? this.t('cooldownMsg', { sec: left }) : '';
+      },
+
+      async submitPin() {
+        if (Date.now() < this.state.match.pinCooldownUntil) return;
+        if (this.pinBuffer.length !== 4) { this.toast(this.t('enter4Digits')); return; }
+        const v = this.state.match.vault;
+        const candidateHash = await hashPin(this.pinBuffer, v.salt);
+        if (candidateHash === v.pinHash) {
+          this.state.match.pinFails = 0;
+          this.closeModal('pin-modal');
+          sfx.win();
+          if (this.pinPurpose === 'unlock_vault') {
+            v.locked = false;
+            this.finishRound(false, null, true);
+          } else {
+            // Keep vault locked! Only reveal briefly to verified Keeper
+            this.toast(this.t('keeperVerified', { word: this.getSecretWord() }));
+          }
+        } else {
+          this.state.match.pinFails += 1;
+          this.pinBuffer = '';
+          this.updatePinDots();
+          sfx.error();
+          if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+
+          const card = document.getElementById('pin-modal-card');
+          card.classList.remove('shake', 'red-flash');
+          void card.offsetWidth;
+          card.classList.add('shake', 'red-flash');
+
+          const targetId = this.state.match.activeGuesserOrder[this.state.match.activeGuesserCursor];
+          const p = this.state.players.find(x => x.id === targetId);
+          if (p) p.peekAttempts += 1;
+
+          if (this.state.match.pinFails >= 3) {
+            this.state.match.pinCooldownUntil = Date.now() + 30000;
+            this.state.match.pinFails = 0;
+            this.updatePinCooldownUI();
+            this.toast(this.t('pinCooldownToast'));
+          } else {
+            this.toast(this.t('wrongPinToast', { left: 3 - this.state.match.pinFails }));
+          }
+          this.saveState();
+        }
+      },
+
+      /* Round Finish & Scoring */
+      finishRound(cracked, primaryWinnerId, keeperOverride = false) {
+        this.stopTimer();
+        const m = this.state.match;
+        m.vault.locked = false;
+        const secret = this.getSecretWord();
+        const keeper = this.state.players[m.keeperIdx];
+        const events = [];
+        const ptsUnit = this.t('ptsUnit');
+
+        this.career.gamesPlayed += 1;
+
+        if (cracked) {
+          const solvers = m.activeGuesserOrder.filter(id => m.boards[id].solved);
+          solvers.sort((a, b) => (m.boards[a].guesses.length - m.boards[b].guesses.length) || (m.boards[a].timeMs - m.boards[b].timeMs));
+
+          let minAttempts = 99;
+          solvers.forEach((sid, rank) => {
+            const b = m.boards[sid];
+            const att = b.guesses.length;
+            if (att < minAttempts) minAttempts = att;
+            const noHintBonus = (b.unlockedHints?.length || 0) === 0 ? 15 : 0;
+            const speedBonus = (this.state.mode === 'speed' && rank === 0) ? 25 : (b.timeMs < 45000 ? 10 : 0);
+
+            if (sid.startsWith('team_')) {
+              const tIdx = sid === 'team_0' ? 0 : 1;
+              const pts = Math.max(15, 100 - 10 * att + noHintBonus + speedBonus);
+              this.state.players.filter(p => p.team === tIdx).forEach(p => {
+                p.score += pts;
+                p.streak += 1;
+                events.push(`${p.avatar} ${p.name} (+${pts} ${ptsUnit})`);
+              });
+            } else {
+              const p = this.state.players.find(x => x.id === sid);
+              p.streak += 1;
+              const streakBonus = p.streak >= 2 ? p.streak * 10 : 0;
+              const pts = Math.max(15, 100 - 10 * att + noHintBonus + speedBonus + streakBonus);
+              p.score += pts;
+              events.push(`${p.avatar} ${p.name}: +${pts} ${ptsUnit} (${att} ${this.state.lang === 'uz' ? 'urinish' : (att === 1 ? 'attempt' : 'attempts')}${streakBonus ? `, 🔥×${p.streak}` : ''})`);
+
+              this.career.wins += 1;
+              this.career.totalAttemptsOnWins += att;
+              if (att <= 2) this.unlockAchievement('sniper');
+              if ((b.unlockedHints?.length || 0) === 0) this.unlockAchievement('mastermind');
+              if (this.career.wins >= 5) this.unlockAchievement('vault_breaker');
+              if (p.streak >= 3) this.unlockAchievement('streak3');
+            }
+          });
+
+          m.activeGuesserOrder.filter(id => !m.boards[id].solved).forEach(fid => {
+            const fp = this.state.players.find(x => x.id === fid);
+            if (fp) fp.streak = 0;
+          });
+
+          if (!keeper.isBot) {
+            const kPts = minAttempts <= 2 ? -10 : (minAttempts >= 6 ? 35 : 15);
+            keeper.score = Math.max(0, keeper.score + kPts);
+            events.push(`👑 ${keeper.name}: ${kPts >= 0 ? '+' : ''}${kPts} ${ptsUnit}`);
+          }
+        } else {
+          sfx.lose();
+          m.activeGuesserOrder.forEach(fid => {
+            const fp = this.state.players.find(x => x.id === fid);
+            if (fp) fp.streak = 0;
+          });
+          if (!keeper.isBot && !keeperOverride) {
+            keeper.score += 65;
+            events.push(`👑 ${keeper.name}: +65 ${ptsUnit}!`);
+            this.unlockAchievement('unbreakable');
+          }
+        }
+
+        let elimMsg = '';
+        if (this.state.mode === 'elimination') {
+          const candidates = m.activeGuesserOrder.map(id => ({
+            player: this.state.players.find(p => p.id === id),
+            board: m.boards[id]
+          })).filter(x => x.player && !x.player.eliminated);
+          if (candidates.length > 1) {
+            candidates.sort((a, b) => {
+              if (a.board.solved !== b.board.solved) return a.board.solved ? 1 : -1;
+              if (a.board.guesses.length !== b.board.guesses.length) return b.board.guesses.length - a.board.guesses.length;
+              return b.board.timeMs - a.board.timeMs;
+            });
+            const victim = candidates[0].player;
+            victim.eliminated = true;
+            elimMsg = this.t('eliminatedMsg', { av: victim.avatar, name: victim.name });
+            events.push(elimMsg);
+          }
+        }
+
+        this.saveCareer();
+        this.renderTurnQueue();
+        this.renderResultScreen(cracked, secret, events, elimMsg, keeperOverride, primaryWinnerId);
+        this.showScreen('result');
+      },
+
+      unlockAchievement(id) {
+        if (!this.career.achievements.includes(id)) {
+          this.career.achievements.push(id);
+          const def = ACHIEVEMENTS_DEF.find(a => a.id === id);
+          const txt = this.getDict().achievements[id];
+          if (def && txt) this.toast(this.t('achUnlockedToast', { icon: def.icon, name: txt.name }));
+        }
+      },
+
+      renderResultScreen(cracked, secret, events, elimMsg, keeperOverride, primaryWinnerId) {
+        document.getElementById('result-emoji').textContent = cracked ? '🔓🏆' : (keeperOverride ? '🔑' : '💀🔐');
+        document.getElementById('result-title').textContent = cracked ? this.t('crackedTitle') : (keeperOverride ? this.t('overrideTitle') : this.t('unbrokenTitle'));
+        document.getElementById('result-subtitle').textContent = elimMsg || (cracked ? this.t('crackedSub') : this.t('unbrokenSub'));
+
+        const tilesBox = document.getElementById('result-secret-tiles');
+        const sArr = Array.from(secret);
+        const resTile = Math.max(20, Math.min(36, Math.floor((Math.min(window.innerWidth - 74, 480) - (sArr.length - 1) * 4) / sArr.length)));
+        tilesBox.innerHTML = sArr.map(ch =>
+          `<div class="tile green" style="width:${resTile}px;height:${resTile}px;font-size:${Math.round(resTile*0.5)}px;">${escHtml(ch)}</div>`
+        ).join('');
+
+        const m = this.state.match;
+        const winId = primaryWinnerId || m.activeGuesserOrder[0];
+        const b0 = m.boards[winId];
+        const p0 = winId?.startsWith('team_')
+          ? { name: winId === 'team_0' ? this.t('teamCyan') : this.t('teamMagenta') }
+          : this.state.players.find(p => p.id === winId);
+
+        let recap = '';
+        if (cracked && p0 && b0) {
+          recap = b0.guesses.length >= 7
+            ? this.t('recapSlow', { name: p0.name, att: b0.guesses.length, secret })
+            : this.t('recapFast', { name: p0.name, secret });
+        } else {
+          recap = this.t('recapLocked', { secret });
+        }
+        document.getElementById('result-ai-recap').textContent = recap;
+
+        const ptsList = document.getElementById('result-points-list');
+        ptsList.innerHTML = events.map(ev => `<div class="score-row"><span>${escHtml(ev)}</span></div>`).join('');
+
+        const aliveCount = this.state.players.filter(p => !p.eliminated && !p.isBot).length;
+        const isLast = (m.roundIndex + 1 >= m.totalRounds) || (this.state.mode === 'elimination' && aliveCount <= 1);
+        document.getElementById('next-round-btn').textContent = isLast ? this.t('showPodiumBtn') : this.t('nextKeeperBtn');
+        this.saveState();
+      },
+
+      nextRound() {
+        const m = this.state.match;
+        const alivePlayers = this.state.players.filter(p => !p.eliminated && !p.isBot);
+        if ((m.roundIndex + 1 >= m.totalRounds) || (this.state.mode === 'elimination' && alivePlayers.length <= 1)) {
+          this.renderPodium();
+          this.showScreen('podium');
+          launchConfetti();
+          sfx.win();
+          return;
+        }
+
+        m.roundIndex += 1;
+        if (this.state.mode === 'bot') {
+          this.startBotMatch(m.roundIndex);
+          return;
+        }
+
+        const orderPos = m.turnOrder.indexOf(m.keeperIdx);
+        let nextPos = (orderPos + 1) % m.turnOrder.length;
+        let guard = 0;
+        while (this.state.players[m.turnOrder[nextPos]].eliminated && guard < 12) {
+          nextPos = (nextPos + 1) % m.turnOrder.length;
+          guard++;
+        }
+        m.keeperIdx = m.turnOrder[nextPos];
+        m.vault = null;
+        this.renderTurnQueue();
+        this.showScreen('admin');
+      },
+
+      renderPodium() {
+        // Mark match finished so Home doesn't show stale Resume banner
+        this.state.match.active = false;
+        const ptsUnit = this.t('ptsUnit');
+        const peekLbl = this.t('peekLabel');
+        const sorted = [...this.state.players].filter(p => !p.isBot).sort((a, b) => (a.eliminated === b.eliminated ? b.score - a.score : (a.eliminated ? 1 : -1)));
+        const pod = document.getElementById('final-podium');
+        const order = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
+        pod.innerHTML = order.map(p => {
+          const rank = sorted.indexOf(p) + 1;
+          const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : '🥉');
+          return `
+            <div class="podium-col">
+              <div style="font-size:1.8rem;">${p.avatar}</div>
+              <strong style="font-size:0.86rem;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${escHtml(p.name)}</strong>
+              <div class="podium-block podium-${rank}">
+                <div style="font-size:1.3rem;">${medal}</div>
+                <div style="font-size:0.85rem;">${p.score} ${ptsUnit}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('final-standings').innerHTML = sorted.map((p, idx) => `
+          <div class="score-row">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong>#${idx + 1}</strong>
+              <div class="avatar-dot" style="background:${p.color}">${p.avatar}</div>
+              <span>${escHtml(p.name)}</span>
+              ${p.peekAttempts > 0 ? `<span class="badge-tag">👀 ${p.peekAttempts} ${peekLbl}</span>` : ''}
+            </div>
+            <strong style="color:var(--accent-1);">${p.score} ${ptsUnit}</strong>
+          </div>
+        `).join('');
+        this.saveState();
+      },
+
+      rematch() {
+        this.state.players.forEach(p => { p.score = 0; p.streak = 0; p.peekAttempts = 0; p.eliminated = false; });
+        if (this.state.mode === 'bot') this.startBotMatch(0);
+        else this.beginMatch();
+      },
+
+      renderScoreboardModal() {
+        const ptsUnit = this.t('ptsUnit');
+        const peekLbl = this.t('peekLabel');
+        const outBadge = this.t('outBadge');
+        const sorted = [...this.state.players].sort((a, b) => b.score - a.score);
+        document.getElementById('scoreboard-list').innerHTML = sorted.map((p, i) => `
+          <div class="score-row">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong>#${i + 1}</strong>
+              <div class="avatar-dot" style="background:${p.color}">${p.avatar}</div>
+              <span>${escHtml(p.name)}</span>
+              ${p.streak >= 2 ? `<span class="badge-tag">🔥 ${p.streak}</span>` : ''}
+              ${p.peekAttempts > 0 ? `<span class="badge-tag">👀 ${p.peekAttempts} ${peekLbl}</span>` : ''}
+              ${p.eliminated ? `<span class="badge-tag">${outBadge}</span>` : ''}
+            </div>
+            <strong style="color:var(--accent-1);">${p.score} ${ptsUnit}</strong>
+          </div>
+        `).join('');
+      },
+
+      renderStatsModal() {
+        const d = this.getDict();
+        const c = this.career;
+        const winRate = c.gamesPlayed ? Math.round((c.wins / c.gamesPlayed) * 100) : 0;
+        const avgAtt = c.wins ? (c.totalAttemptsOnWins / c.wins).toFixed(1) : '—';
+        const favLetters = Object.entries(c.letterCounts).sort((a,b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(', ') || '—';
+
+        document.getElementById('stats-summary').innerHTML = `
+          <div class="score-row"><span>${d.ui.statRounds}</span><strong>${c.gamesPlayed}</strong></div>
+          <div class="score-row"><span>${d.ui.statWinRate}</span><strong>${winRate}%</strong></div>
+          <div class="score-row"><span>${d.ui.statAvgAtt}</span><strong>${avgAtt}</strong></div>
+          <div class="score-row" style="grid-column:1/-1;"><span>${d.ui.statFavLetters}</span><strong>${favLetters}</strong></div>
+        `;
+
+        document.getElementById('achievements-grid').innerHTML = ACHIEVEMENTS_DEF.map(a => {
+          const got = c.achievements.includes(a.id);
+          const txt = d.achievements[a.id];
+          return `
+            <div class="score-row" style="opacity:${got ? 1 : 0.45};">
+              <div>
+                <strong>${a.icon} ${txt.name}</strong>
+                <div style="font-size:0.78rem;color:var(--muted);">${txt.desc}</div>
+              </div>
+              <span>${got ? '✅' : '🔒'}</span>
+            </div>
+          `;
+        }).join('');
+      },
+
+      joinLocalTabRoom() {
+        const code = (document.getElementById('room-code-input').value || 'KXQF').trim().toUpperCase();
+        if (this.channel) this.channel.close();
+        if (!('BroadcastChannel' in window)) {
+          document.getElementById('online-tab-status').textContent = this.t('onlineUnsupported');
+          return;
+        }
+        this.channel = new BroadcastChannel('wordduel_room_' + code);
+        this.channel.onmessage = (ev) => {
+          if (ev.data?.type === 'SYNC_STATE' && ev.data.state) {
+            this.state = ev.data.state;
+            this.applyThemeAndSettings();
+            this.showScreen(this.state.screen);
+            this.toast(this.t('syncedToast', { code }));
+          }
+        };
+        document.getElementById('online-tab-status').textContent = this.t('onlineConnected', { code });
+      }
+    };
+
+    window.app = app;
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  })();
+  </script>
+</body>
+</html>
