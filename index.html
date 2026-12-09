@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0f1f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="description" content="WordDuel Arena (Woyin) — 2 dan 10 kishigacha do'stlar bilan telefonda yoki kompyuterda o'ynaladigan sirli so'z topish o'yini." />
+  <meta property="og:title" content="WordDuel Arena — Ko'p o'yinchili So'z Topish O'yini" />
+  <meta property="og:description" content="Ro'yxatdan o'tishsiz, 4 xonali PIN bilan himoyalangan Boshlovchi Seyfi va Wordle ranglari asosidagi qiziqarli jamoaviy o'yin!" />
+  <meta property="og:type" content="website" />
   <title>WordDuel Arena — Ko'p o'yinchili So'z Topish O'yini</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1075,8 +1079,6 @@
           <option value="uz">🇺🇿 UZ</option>
           <option value="en">🇬🇧 EN</option>
           <option value="ru">🇷🇺 RU</option>
-          <option value="tr">🇹🇷 TR</option>
-          <option value="ar">🇸🇦 AR</option>
         </select>
         <button class="btn icon-btn" id="help-btn" onclick="app.openModal('help-modal')" title="Qoidalar">❓</button>
         <button class="btn icon-btn" id="sound-toggle-btn" onclick="app.toggleSound()" title="Ovoz">🔊</button>
@@ -1118,6 +1120,7 @@
           <h2 style="font-size:1rem;" data-i18n="chooseMode">O'yin rejimini tanlang</h2>
           <span class="badge-tag" id="selected-mode-label">Pass &amp; Play Klassik</span>
         </div>
+        <div id="home-settings-pill" style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;"></div>
         <div class="mode-grid" id="mode-grid"></div>
       </div>
     </section>
@@ -1192,7 +1195,10 @@
             <h2 data-i18n="adminTitle">🔐 Boshlovchi Seyfi (Admin)</h2>
             <div style="font-size:0.84rem;color:var(--muted);" id="keeper-subtitle"></div>
           </div>
-          <span class="vault-lock-badge open" id="vault-status-pill">🔓 OCHIQ</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="app.showScreen('setup')" data-i18n="editPlayersBtn">👥 O'yinchilar</button>
+            <span class="vault-lock-badge open" id="vault-status-pill">🔓 OCHIQ</span>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -1271,10 +1277,11 @@
                   <div class="flag-dropdown" id="flag-picker"></div>
                 </div>
 
-                <div class="field-group">
+                <div class="field-group" id="paid-hints-group">
                   <label class="field-label"><span data-i18n="paidHintsLabel">💰 Pullik ishoralar (ochish 1 urinishga teng)</span></label>
                   <div style="display:flex;flex-wrap:wrap;gap:6px;" id="paid-hints-toggles"></div>
                 </div>
+                <div id="hints-policy-note" style="display:none;font-size:0.78rem;color:var(--yellow);"></div>
               </div>
             </details>
           </div>
@@ -1287,9 +1294,10 @@
       </div>
     </section>
 
-    <!-- SCREEN 5: PASS THE PHONE CURTAIN -->
+      <!-- SCREEN 5: PASS THE PHONE CURTAIN -->
     <section id="screen-curtain" class="screen">
       <div class="glass-card neon-border" style="text-align:center;padding:30px 16px;">
+        <div id="curtain-meta" class="badge-tag" style="margin-bottom:10px;"></div>
         <div style="font-size:3.2rem;margin-bottom:8px;" id="curtain-avatar">📱</div>
         <h2 id="curtain-title">Telefonni uzating!</h2>
         <p style="color:var(--muted);max-width:460px;margin:8px auto 18px;" id="curtain-desc"></p>
@@ -1370,7 +1378,9 @@
         <h2 id="result-title"></h2>
         <p style="color:var(--muted);margin:6px 0 12px;" id="result-subtitle"></p>
 
-        <div style="display:inline-flex;gap:4px;flex-wrap:nowrap;max-width:100%;justify-content:center;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,0.35);border:1px solid var(--accent-1);margin-bottom:12px;" id="result-secret-tiles"></div>
+        <div style="display:inline-flex;gap:4px;flex-wrap:nowrap;max-width:100%;justify-content:center;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,0.35);border:1px solid var(--accent-1);margin-bottom:10px;" id="result-secret-tiles"></div>
+
+        <div class="hint-tag-row" id="result-hints-summary" style="margin-bottom:10px;"></div>
 
         <div id="result-ai-recap" style="font-style:italic;color:var(--accent-1);font-size:0.9rem;margin-bottom:12px;"></div>
 
@@ -1634,6 +1644,7 @@
         hintClubLabel: '🏟 Klub / Belgi', hintEmojiLabel: '🖼 Emoji topishmoq',
         hintCustomLabel: '📝 Maxsus matnli ishora', hintFlagLabel: '🌍 Davlat / Bayroq tanlash',
         extraHintsToggle: "🌍 Bayroq, pozitsiya, klub va pullik ishoralar (ixtiyoriy)",
+        editPlayersBtn: "👥 O'yinchilar",
         paidHintsLabel: '💰 Pullik ishoralar (ochish 1 urinishga teng)',
         sampleBtn: '✨ Namuna (MARADONA)', saveLockBtn: 'Saqlash va Qulflash 🔒',
         curtainReadyBtn: "Tayyorman — Taxtamni Ko'rsat 🎮", keeperPinUnlockBtn: '🔐 Boshlovchi PIN bilan ochish',
@@ -1699,6 +1710,12 @@
           firstKeeperToast: '👑 {name} birinchi Boshlovchi bo‘ldi!',
           botLockedToast: '🤖 AI Boshlovchi {len} harfli so‘zni qulfladi!',
           roundKeeperMeta: 'Raund {r}/{tot} • 👑 Boshlovchi: {av} {name}',
+          arenaRoundMeta: 'Raund {r}/{tot} • {mode}',
+          curtainMeta: 'Raund {r}/{tot} • 👑 {keeper} • {att} urinish qilingan',
+          homeSettingsMeta: '⚙ {att} urinish • Taymer: {timer} • Ishoralar: {hints}',
+          hintsPolicyFreeNote: "⚙ Sozlamalarda barcha ishoralar bepul qilib belgilangan.",
+          hintsPolicyOffNote: "⚙ Sozlamalarda ishoralar o'chirilgan (topuvchilarga ko'rinmaydi).",
+          minAttClampToast: "Urinishlar soni hozirgi o'yin qatoridan kam bo'lishi mumkin emas!",
           invalidWordToast: "Sirli so'z faqat 3–15 ta harfdan iborat bo'lishi kerak!",
           invalidPinToast: '4 ta raqamdan iborat PIN kiriting!',
           curtainTeamTitle: 'Telefonni {team}ga uzating!',
@@ -1763,6 +1780,7 @@
         hintClubLabel: '🏟 Club / Badge', hintEmojiLabel: '🖼 Emoji Puzzle Hint',
         hintCustomLabel: '📝 Custom Text Clue', hintFlagLabel: '🌍 Country / Flag Picker',
         extraHintsToggle: '🌍 Flag, Position, Club & Paid Hints (Optional)',
+        editPlayersBtn: '👥 Players',
         paidHintsLabel: '💰 Paid Hints (Cost 1 attempt to reveal)',
         sampleBtn: '✨ Sample (MARADONA)', saveLockBtn: 'Save & Lock 🔒',
         curtainReadyBtn: "I'm Ready — Show My Board 🎮", keeperPinUnlockBtn: '🔐 Keeper PIN Unlock',
@@ -1823,6 +1841,12 @@
           firstKeeperToast: '👑 {name} goes first as Keeper!',
           botLockedToast: '🤖 AI Keeper locked a {len}-letter word!',
           roundKeeperMeta: 'Round {r}/{tot} • 👑 Keeper: {av} {name}',
+          arenaRoundMeta: 'Round {r}/{tot} • {mode}',
+          curtainMeta: 'Round {r}/{tot} • 👑 {keeper} • {att} guesses used',
+          homeSettingsMeta: '⚙ {att} attempts • Timer: {timer} • Hints: {hints}',
+          hintsPolicyFreeNote: '⚙ Settings currently make all hints free for guessers.',
+          hintsPolicyOffNote: '⚙ Hints are disabled in Settings (hidden from guessers).',
+          minAttClampToast: 'Max attempts cannot be lower than guesses already played!',
           invalidWordToast: 'Secret word must be 3–15 letters only (Latin or Cyrillic)!',
           invalidPinToast: 'Enter a 4-digit PIN (0–9)!',
           curtainTeamTitle: 'Pass to {team}!',
@@ -1874,31 +1898,129 @@
         heroDesc: 'Без входа и регистрации. В каждом раунде Хранитель загадывает слово, ставит 4-значный ПИН и подсказки, а остальные угадывают слово по цветам.',
         btnAdmin: 'АДМИН СЕЙФ', btnPlay: 'ИГРАТЬ', btnOnline: 'ОНЛАЙН КОМНАТА',
         chooseMode: 'Выберите режим игры', playerSetupTitle: 'Настройка игроков',
-        back: 'Назад', playerCount: 'Игроки', cycles: 'Круги',
+        back: 'Назад', playerCount: 'Игроки', cycles: 'Круги (ходов Хранителя)',
+        botDiffLabel: 'Сложность ИИ-Хранителя', randomizeAvatars: 'Случайные аватары',
+        nextWheelBtn: 'Далее: Колесо Очереди 🌀', wheelTitle: '🌀 Колесо Очереди',
+        spinWheelBtn: '🌀 Крутить и перемешать', turnQueueHead: 'Очередь (👑 = Первый Хранитель)',
+        startVaultBtn: '🚀 Начать и открыть сейф', adminTitle: '🔐 Сейф Хранителя (Админ)',
+        secretWordLabel: 'Секретное слово (Латиница или Кириллица, 3–15 букв)',
+        lettersOnlyHint: 'Только буквы — без цифр, пробелов и символов.',
+        pinLabel: '4-значный ПИН сейфа (спрашивается 1 раз)',
+        vaultAnimHint: 'Нажмите «Сохранить и закрыть» — слово зашифруется, и телефон перейдёт к игрокам.',
+        hintCatLabel: '🏷 Категория', hintPosLabel: '🎯 Позиция / Роль',
+        hintClubLabel: '🏟 Клуб / Значок', hintEmojiLabel: '🖼 Эмодзи-загадка',
+        hintCustomLabel: '📝 Текстовая подсказка', hintFlagLabel: '🌍 Страна / Флаг',
+        extraHintsToggle: '🌍 Флаг, позиция, клуб и платные подсказки (опц.)',
+        editPlayersBtn: '👥 Игроки',
+        paidHintsLabel: '💰 Платные подсказки (стоят 1 попытку)',
+        sampleBtn: '✨ Пример (MARADONA)', saveLockBtn: 'Сохранить и закрыть 🔒',
+        curtainReadyBtn: 'Я готов — Показать поле 🎮', keeperPinUnlockBtn: '🔐 Открыть ПИН-кодом',
+        vaultBtn: '🔐 Сейф', teamChatTitle: '👥 Заметки команды', sendBtn: 'Отправить', submitWordBtn: 'Проверить ✓',
+        fullScoreboardBtn: '📊 Таблица', podiumTitle: '🥇 ФИНАЛЬНЫЙ ПОДИУМ 🥇',
+        podiumSub: 'Матч завершён — Чемпионы WordDuel Arena!',
+        playAgainBtn: '🔄 Играть снова', homeBtn: '🏠 Главная',
+        pinModalTitle: '🔐 Требуется ПИН сейфа', settingsModalTitle: '⚙ Настройки и Доступность',
+        optAttemptsLabel: 'Попыток в раунде', optTimerLabel: 'Таймер на ход',
+        optThemeLabel: 'Тема оформления', optHintsLabel: 'Режим подсказок',
+        optHardLabel: '🔥 Сложный режим (обязательно использовать открытые буквы)',
+        optCbLabel: '♿ Режим для дальтоников (значки ✓ ~ ✗)',
+        optHcLabel: '🌓 Высокий контраст', optLtLabel: '🔠 Крупный шрифт',
+        resetMatchBtn: '🗑 Сбросить текущий матч', doneBtn: 'Готово',
+        statsModalTitle: '📊 Статистика и Достижения', achievementsHead: '🏅 Достижения',
+        scoreboardTitle: '🏆 Таблица лидеров', onlineTitle: '🌐 Онлайн Комната',
+        onlineDesc: 'Эта автономная HTML-версия работает на 100% локально. Проверьте синхронизацию между вкладками одного браузера через BroadcastChannel или играйте на одном телефоне!',
+        roomCodeLabel: 'Код комнаты (напр. KXQF)', connectBtn: 'Подключить',
+        onlineServerNote: '💡 Для игры через интернет с разных устройств нужен серверный бэкенд (Next.js + WebSocket).',
         resumeBtn: '▶ Продолжить', discardBtn: '🗑 Сбросить',
-        helpTitle: '❓ Правила игры', gotItBtn: 'Понятно 👍'
-      },
-      tr: {
-        tagline: '2–10 Oyuncu • Kasa ve Kelime Kırma',
-        stats: 'İstatistik', settings: 'Ayarlar',
-        heroTitle: 'KASAYI KIR. TACI KAP.',
-        heroDesc: 'Giriş yok, anında oyna. Her turda Koruyucu gizli kelimeyi 4 haneli PIN ile kilitler, diğerleri renk ipuçlarıyla kelimeyi çözmeye çalışır.',
-        btnAdmin: 'YÖNETİCİ KASASI', btnPlay: 'OYNA', btnOnline: 'ONLINE ODA',
-        chooseMode: 'Oyun Modunu Seç', playerSetupTitle: 'Oyuncu Kurulumu',
-        back: 'Geri', playerCount: 'Oyuncu Sayısı', cycles: 'Tur Döngüsü',
-        resumeBtn: '▶ Devam Et', discardBtn: '🗑 Sıfırla',
-        helpTitle: '❓ Nasıl Oynanır?', gotItBtn: 'Anladım 👍'
-      },
-      ar: {
-        tagline: '2–10 لاعبين • الخزنة وتحدي الكلمات',
-        stats: 'الإحصائيات', settings: 'الإعدادات',
-        heroTitle: 'افتح الخزنة. اربح التاج.',
-        heroDesc: 'بدون تسجيل دخول. في كل جولة يقفل الحارس كلمة سرية برمز PIN من 4 أرقام وتلميحات، ويتنافس البقية لكشفها بألوان ووردل.',
-        btnAdmin: 'خزنة الحارس', btnPlay: 'العب الآن', btnOnline: 'غرفة أونلاين',
-        chooseMode: 'اختر وضع اللعب', playerSetupTitle: 'إعداد اللاعبين',
-        back: 'رجوع', playerCount: 'عدد اللاعبين', cycles: 'الدورات',
-        resumeBtn: '▶ متابعة', discardBtn: '🗑 إلغاء',
-        helpTitle: '❓ كيفية اللعب', gotItBtn: 'فهمت 👍'
+        helpTitle: '❓ Правила игры', gotItBtn: 'Понятно 👍',
+        modes: {
+          classic: { name: 'Pass & Play Классика', desc: 'Один телефон. У каждого игрока по 10 попыток, экран скрывается между ходами.' },
+          speed: { name: 'Скоростная гонка', desc: 'Игра на время! Кто угадает быстрее и за меньше попыток — получит максимум бонусов.' },
+          elimination: { name: 'Выбывание (Battle Royale)', desc: 'Каждый раунд выбывает самый медленный или проигравший игрок. Побеждает последний!' },
+          team: { name: 'Командный режим', desc: 'Две команды (Синяя и Пурпурная) делят одно поле, попытки и командный чат.' },
+          bot: { name: 'Практика против Бота', desc: 'Одиночная игра против умного ИИ-Хранителя с выбором сложности.' }
+        },
+        cats: {
+          '': '— Нет —', footballer: '⚽ Футболист', coach: '👔 Тренер',
+          club: '🏟 Клуб', country: '🌍 Страна', city: '🏙 Город',
+          animal: '🦁 Животное', movie: '🎬 Фильм', food: '🍕 Еда', music: '🎵 Музыка', any: '✨ Другое'
+        },
+        positions: {
+          '': '— Нет —', gk: '🧤 Вратарь', defender: '🛡 Защитник',
+          midfielder: '🎯 Полузащитник', amf: '⚡ Атак. полузащитник', forward: '🔥 Нападающий'
+        },
+        paidNames: { flag: 'Флаг', position: 'Позиция', club: 'Клуб', custom: 'Подсказка', emoji: 'Эмодзи' },
+        cyclesOpts: ['1 полный круг', '2 полных круга', '3 полных круга'],
+        botDiffOpts: { easy: 'Лёгкий (4–6 букв)', medium: 'Средний (6–9 букв)', hard: 'Сложный (8–12 букв)' },
+        attemptsOpts: { 6: '6 попыток (Про)', 8: '8 попыток', 10: '10 попыток (Стандарт)', 12: '12 попыток' },
+        timerOpts: { 0: 'Выкл', 30: '30 секунд', 60: '60 секунд', 90: '90 секунд' },
+        themeOpts: { cyberpunk: '🌃 Неон Киберпанк', stadium: '⚽ Стадион', darkglass: '🪟 Тёмное стекло', arcade: '👾 Ретро Аркада', sunset: '🌅 Закат' },
+        hintsPolicyOpts: { mixed: 'Вкл (бесплатные/платные)', free: 'Все бесплатные', off: 'Выключены' },
+        achievements: {
+          sniper: { name: 'Снайпер', desc: 'Угадать слово с 1 или 2 попыток' },
+          mastermind: { name: 'Гений', desc: 'Победить без платных подсказок' },
+          vault_breaker: { name: 'Взломщик', desc: 'Угадать 5 слов всего' },
+          unbreakable: { name: 'Несокрушимый', desc: 'Загадать слово, которое никто не угадал' },
+          streak3: { name: 'Огненная серия', desc: 'Победить 3 раунда подряд' }
+        },
+        ui: {
+          playerSingular: 'игрок', playerPlural: 'игроков',
+          letterUnit: 'букв', attemptLabel: 'Попытка',
+          unlockedBadge: '🔓 ОТКРЫТ', lockedBadge: '🔒 ЗАКРЫТ',
+          none: 'Нет', teamCyan: 'Синяя команда', teamMagenta: 'Пурпурная команда',
+          botDesc: 'Автоматический ИИ-Хранитель', needTeamPlayer: 'В каждой команде должен быть хотя бы 1 игрок!',
+          firstKeeperToast: '👑 {name} начинает первым как Хранитель!',
+          botLockedToast: '🤖 ИИ-Хранитель загадал слово из {len} букв!',
+          roundKeeperMeta: 'Раунд {r}/{tot} • 👑 Хранитель: {av} {name}',
+          arenaRoundMeta: 'Раунд {r}/{tot} • {mode}',
+          curtainMeta: 'Раунд {r}/{tot} • 👑 {keeper} • {att} попыток сделано',
+          homeSettingsMeta: '⚙ {att} попыток • Таймер: {timer} • Подсказки: {hints}',
+          hintsPolicyFreeNote: '⚙ В настройках все подсказки сделаны бесплатными.',
+          hintsPolicyOffNote: '⚙ Подсказки отключены в настройках.',
+          minAttClampToast: 'Число попыток не может быть меньше уже сделанных ходов!',
+          invalidWordToast: 'Слово должно содержать 3–15 букв (Латиница или Кириллица)!',
+          invalidPinToast: 'Введите 4-значный ПИН!',
+          curtainTeamTitle: 'Передайте {team}!',
+          curtainTeamDesc: 'Общее поле команды. Смотреть должны только свои!',
+          curtainPlayerTitle: 'Передайте телефон игроку {name}!',
+          curtainPlayerDesc: 'Сейф 🔒 ЗАКРЫТ ({len} букв). Скрывайте свои попытки!',
+          hintCategory: 'Категория', hintFlag: 'Страна', hintPos: 'Позиция', hintClub: 'Клуб', hintEmoji: 'Ребус', hintCustom: 'Подсказка',
+          buyHintCost: '(-1 попытка)', notEnoughAttToast: 'Недостаточно попыток для подсказки!',
+          hintUnlockedToast: 'Подсказка открыта (-1 попытка)! 💡',
+          wordLenError: 'Слово должно состоять из {len} букв!',
+          hardPosErr: 'Сложный режим: буква {pos} должна быть {ch}',
+          hardContainErr: 'Сложный режим: слово должно содержать {cnt}× {ch}',
+          outOfAttempts: 'Попытки закончились!', solvedNextToast: 'Угадано! Переход к следующему игроку...',
+          timeUpToast: '⏰ Время вышло!',
+          pinOverrideMsg: 'ПИН Хранителя — открывает сейф и завершает раунд.',
+          pinPeekMsg: 'Сейф закрыт! Попытка подсмотреть запишет значок 👀.',
+          cooldownMsg: '⏳ Блокировка: подождите {sec}с',
+          enter4Digits: 'Введите 4 цифры!',
+          keeperVerified: '🔓 Подтверждено! Слово: {word}',
+          pinCooldownToast: '🚨 3 ошибки! Блокировка на 30 секунд.',
+          wrongPinToast: '❌ Неверный ПИН! (осталось {left})',
+          crackedTitle: 'Сейф Взломан!', overrideTitle: 'Сейф открыт Хранителем',
+          unbrokenTitle: 'Сейф Не Взломан!',
+          crackedSub: 'Отличная дедукция!', unbrokenSub: 'Хранитель переиграл всех!',
+          eliminatedMsg: '💀 {av} {name} выбывает из игры!',
+          recapSlow: '«{name} понадобилось {att} попыток, чтобы угадать {secret} — вот это интрига! 😂»',
+          recapFast: '«{name} мгновенно взломал сейф со словом {secret}! ⚡»',
+          recapLocked: '«{secret} остался под надёжным замком! 🔐»',
+          showPodiumBtn: '🏆 Финальный Подиум →', nextKeeperBtn: 'Следующий Хранитель 👑 →',
+          achUnlockedToast: '🏅 Достижение: {icon} {name}!',
+          ptsUnit: 'очк.', peekLabel: 'подсм.', outBadge: '💀 Выбыл',
+          statRounds: 'Раундов', statWinRate: 'Побед %', statAvgAtt: 'Ср. попыток', statFavLetters: 'Любимые буквы',
+          matchResetToast: 'Матч сброшен!',
+          resumeSub: 'Раунд {r}/{tot} • Нажмите, чтобы продолжить',
+          onlineConnected: '✅ Подключено к локальной комнате {code}. Откройте файл в другой вкладке и введите {code}!',
+          onlineUnsupported: 'BroadcastChannel не поддерживается в этом браузере.',
+          syncedToast: '🌐 Синхронизировано с комнатой {code}',
+          helpHtml: `
+            <div><strong>1. 🔐 Хранитель:</strong> Загадывает слово (3–15 букв), добавляет подсказки и закрывает сейф 4-значным ПИНом.</div>
+            <div><strong>2. 📱 Pass & Play:</strong> Игроки по очереди вводят слова, между ходами экран скрыт.</div>
+            <div><strong>3. 🎨 Цвета:</strong><br/>🟩 <b>Зелёный</b> — буква на своём месте.<br/>🟨 <b>Жёлтый</b> — буква есть, но в другом месте.<br/>⬜ <b>Серый</b> — буквы нет в слове.</div>
+            <div><strong>4. 💡 Платные подсказки:</strong> Открытие платной подсказки стоит 1 попытку.</div>`
+        }
       }
     };
 
@@ -2118,6 +2240,8 @@
       wheelAngle: 0,
       channel: null,
       expandedSetupIdx: -1,
+      _suppressBroadcast: false,
+      expandedSetupIdx: -1,
 
       /* Translation helper with Uzbek/English fallback */
       getDict() {
@@ -2181,7 +2305,7 @@
 
       saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (_) {}
-        if (this.channel) {
+        if (this.channel && !this._suppressBroadcast) {
           try { this.channel.postMessage({ type: 'SYNC_STATE', state: this.state }); } catch (_) {}
         }
       },
@@ -2246,9 +2370,10 @@
       },
 
       setLanguage(lang) {
+        if (!DICT[lang]) lang = 'uz';
         this.state.lang = lang;
         document.documentElement.lang = lang;
-        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.documentElement.dir = 'ltr';
         document.getElementById('lang-select').value = lang;
 
         const d = this.getDict();
@@ -2262,7 +2387,7 @@
         if (natInp) {
           natInp.placeholder = lang === 'uz'
             ? "⌨ Telefon yoki noutbuk klaviaturasida yozing..."
-            : '⌨ Type with your phone or laptop keyboard...';
+            : (lang === 'ru' ? '⌨ Введите с клавиатуры телефона или ПК...' : '⌨ Type with your phone or laptop keyboard...');
         }
         this.applyVirtualKbVisibility();
         this.renderModes();
@@ -2270,12 +2395,29 @@
         this.renderFlagPicker(document.getElementById('flag-search')?.value || '');
         document.getElementById('help-content').innerHTML = d.ui.helpHtml;
         this.updateResumeBanner();
+        this.updateHomeSettingsPill();
 
         if (this.state.screen === 'setup') this.renderPlayerSetup();
         if (this.state.screen === 'wheel') this.renderWheelScreen();
         if (this.state.screen === 'admin') this.renderAdminScreen(false);
+        if (this.state.screen === 'curtain') this.showCurtainForCurrentTurn();
         if (this.state.screen === 'arena') this.renderArena();
+        if (this.state.screen === 'result' && this.lastResultContext) {
+          const rc = this.lastResultContext;
+          this.renderResultScreen(rc.cracked, rc.secret, rc.events, rc.elimMsg, rc.keeperOverride, rc.primaryWinnerId);
+        }
+        if (this.state.screen === 'podium') this.renderPodium();
         this.saveState();
+      },
+
+      updateHomeSettingsPill() {
+        const el = document.getElementById('home-settings-pill');
+        if (!el) return;
+        const d = this.getDict();
+        const s = this.state.settings;
+        const timerTxt = d.timerOpts[s.timerSeconds] || `${s.timerSeconds}s`;
+        const hintsTxt = d.hintsPolicyOpts[s.hintsPolicy] || s.hintsPolicy;
+        el.textContent = this.t('homeSettingsMeta', { att: s.maxAttempts, timer: timerTxt, hints: hintsTxt });
       },
 
       populateSelects() {
@@ -2347,8 +2489,22 @@
       },
 
       updateSetting(key, val) {
+        if (key === 'maxAttempts' && this.state.screen === 'arena' && this.state.match.active) {
+          const m = this.state.match;
+          const targetId = m.activeGuesserOrder[m.activeGuesserCursor];
+          const board = m.boards[targetId];
+          const minNeeded = (board ? board.guesses.length + (board.unlockedHints?.length || 0) : 0) + 1;
+          if (val < minNeeded) {
+            this.toast(this.t('minAttClampToast'));
+            document.getElementById('opt-attempts').value = String(this.state.settings.maxAttempts);
+            return;
+          }
+        }
         this.state.settings[key] = val;
+        this.updateHomeSettingsPill();
         this.saveState();
+        if (this.state.screen === 'arena') this.renderArena();
+        if (this.state.screen === 'admin') this.renderAdminScreen(false);
       },
 
       applyThemeAndSettings() {
@@ -2377,7 +2533,7 @@
         const qBar = document.getElementById('turn-queue-bar');
         qBar.style.display = (this.state.match.active && ['admin','curtain','arena','result'].includes(id)) ? 'flex' : 'none';
 
-        if (id === 'home') this.updateResumeBanner();
+        if (id === 'home') { this.updateResumeBanner(); this.updateHomeSettingsPill(); }
         if (id === 'setup') this.renderPlayerSetup();
         if (id === 'wheel') this.renderWheelScreen();
         if (id === 'admin') this.renderAdminScreen(true);
@@ -2482,7 +2638,15 @@
 
       quickOpenAdmin() {
         if (!this.state.match.active) {
-          this.startSetupFromHome();
+          if (this.state.mode === 'bot') {
+            this.state.mode = 'classic';
+            this.renderModes();
+          }
+          this.state.players = this.state.players.filter(p => !p.isBot);
+          if (this.state.players.length < 2) this.setPlayerCount(2);
+          this.state.players.forEach(p => { p.score = 0; p.streak = 0; p.peekAttempts = 0; p.eliminated = false; });
+          this.state.match.turnOrder = this.state.players.map((_, i) => i);
+          this.beginMatch();
           return;
         }
         if (this.state.match.vault && this.state.match.vault.locked) {
@@ -2773,28 +2937,50 @@
       renderTurnQueue() {
         const bar = document.getElementById('turn-queue-bar');
         bar.innerHTML = '';
-        const keeperId = this.state.players[this.state.match.keeperIdx]?.id;
-        const activeTarget = this.state.match.activeGuesserOrder[this.state.match.activeGuesserCursor];
-        this.state.match.turnOrder.forEach(idx => {
+        const m = this.state.match;
+        const keeperId = this.state.players[m.keeperIdx]?.id;
+        const activeTarget = m.activeGuesserOrder[m.activeGuesserCursor];
+        let activeChip = null;
+        m.turnOrder.forEach(idx => {
           const p = this.state.players[idx];
           if (!p) return;
           const isKeeper = p.id === keeperId;
           const isActive = !isKeeper && (this.state.screen === 'arena') && (activeTarget === p.id || activeTarget === ('team_' + p.team));
+          const b = m.boards[this.state.mode === 'team' ? ('team_' + p.team) : p.id];
+          const statusIcon = !isKeeper && b ? (b.solved ? ' ✅' : (b.failed ? ' ❌' : '')) : '';
+          const teamDot = this.state.mode === 'team' && !isKeeper ? (p.team === 0 ? '🔷 ' : '🟣 ') : '';
           const chip = document.createElement('div');
           chip.className = 'queue-chip' + (isKeeper ? ' keeper' : '') + (isActive ? ' active-turn' : '') + (p.eliminated ? ' eliminated' : '');
           chip.innerHTML = `
             <div class="avatar-dot" style="background:${p.color}">${p.avatar}</div>
-            <span>${escHtml(p.name)}</span>
+            <span>${teamDot}${escHtml(p.name)}${statusIcon}</span>
             ${isKeeper ? '<span>👑</span>' : `<span style="color:var(--accent-1);font-weight:700;">${p.score}</span>`}
           `;
+          if (isActive) activeChip = chip;
           bar.appendChild(chip);
         });
+        if (activeChip && activeChip.scrollIntoView) {
+          activeChip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
       },
 
       /* Admin Panel */
       renderAdminScreen(resetFields = true) {
         const det = document.getElementById('extra-hints-details');
-        if (det) det.open = window.innerWidth > 600;
+        if (det && resetFields) det.open = window.innerWidth > 600;
+        const policy = this.state.settings.hintsPolicy;
+        const paidGrp = document.getElementById('paid-hints-group');
+        const polNote = document.getElementById('hints-policy-note');
+        if (paidGrp && polNote) {
+          if (policy === 'mixed') {
+            paidGrp.style.display = 'flex';
+            polNote.style.display = 'none';
+          } else {
+            paidGrp.style.display = 'none';
+            polNote.style.display = 'block';
+            polNote.textContent = policy === 'free' ? this.t('hintsPolicyFreeNote') : this.t('hintsPolicyOffNote');
+          }
+        }
         const keeper = this.state.players[this.state.match.keeperIdx];
         document.getElementById('keeper-subtitle').textContent =
           this.t('roundKeeperMeta', { r: this.state.match.roundIndex + 1, tot: this.state.match.totalRounds, av: keeper.avatar, name: keeper.name });
@@ -2943,7 +3129,9 @@
         m.boards = {};
 
         if (this.state.mode === 'team') {
-          m.activeGuesserOrder = ['team_0', 'team_1'];
+          m.activeGuesserOrder = [];
+          if (this.state.players.some(p => p.team === 0 && p.id !== keeperId)) m.activeGuesserOrder.push('team_0');
+          if (this.state.players.some(p => p.team === 1 && p.id !== keeperId)) m.activeGuesserOrder.push('team_1');
           m.activeGuesserOrder.forEach(tid => {
             m.boards[tid] = { guesses: [], evals: [], current: '', solved: false, failed: false, timeMs: 0, unlockedHints: [] };
           });
@@ -2969,6 +3157,14 @@
           this.showScreen('arena');
           return;
         }
+        const keeper = this.state.players[m.keeperIdx];
+        const curBoard = m.boards[targetId];
+        document.getElementById('curtain-meta').textContent = this.t('curtainMeta', {
+          r: m.roundIndex + 1,
+          tot: m.totalRounds,
+          keeper: keeper?.name || 'Keeper',
+          att: curBoard ? curBoard.guesses.length : 0
+        });
         if (targetId.startsWith('team_')) {
           const tName = targetId === 'team_0' ? this.t('teamCyan') : this.t('teamMagenta');
           document.getElementById('curtain-avatar').textContent = targetId === 'team_0' ? '🔷' : '🟣';
@@ -2998,6 +3194,14 @@
         const d = this.getDict();
         const avEl = document.getElementById('arena-player-avatar');
         const nameEl = document.getElementById('arena-player-name');
+        const keeper = this.state.players[m.keeperIdx];
+        const curBoard = m.boards[targetId];
+        document.getElementById('curtain-meta').textContent = this.t('curtainMeta', {
+          r: m.roundIndex + 1,
+          tot: m.totalRounds,
+          keeper: keeper?.name || 'Keeper',
+          att: curBoard ? curBoard.guesses.length : 0
+        });
         if (targetId.startsWith('team_')) {
           const isCyan = targetId === 'team_0';
           avEl.style.background = isCyan ? COLORS[0] : COLORS[1];
@@ -3015,7 +3219,7 @@
 
         const modeName = d.modes[this.state.mode]?.name || '';
         document.getElementById('arena-round-meta').textContent =
-          `Raund ${m.roundIndex + 1}/${m.totalRounds} • ${modeName}${this.state.settings.hardMode ? ' • 🔥' : ''}`;
+          `${this.t('arenaRoundMeta', { r: m.roundIndex + 1, tot: m.totalRounds, mode: modeName })}${this.state.settings.hardMode ? ' • 🔥' : ''}`;
 
         const effectiveMax = Math.max(1, this.state.settings.maxAttempts - board.unlockedHints.length);
         const displayAtt = Math.min(effectiveMax, board.guesses.length + 1);
@@ -3201,6 +3405,8 @@
 
         const layout = this.kbScript === 'cyrillic' ? KB_CYRILLIC : KB_LATIN;
         const kb = document.getElementById('onscreen-keyboard');
+        const scriptBtn = document.getElementById('kb-script-toggle');
+        if (scriptBtn) scriptBtn.textContent = this.kbScript === 'cyrillic' ? '⌨ КИР → LOT' : '⌨ LOT → КИР';
         kb.innerHTML = '';
         layout.forEach(row => {
           const rEl = document.createElement('div');
@@ -3553,21 +3759,26 @@
         this.career.gamesPlayed += 1;
 
         if (cracked) {
+          this.career.wins += 1;
           const solvers = m.activeGuesserOrder.filter(id => m.boards[id].solved);
           solvers.sort((a, b) => (m.boards[a].guesses.length - m.boards[b].guesses.length) || (m.boards[a].timeMs - m.boards[b].timeMs));
 
           let minAttempts = 99;
+          let sumAtt = 0;
           solvers.forEach((sid, rank) => {
             const b = m.boards[sid];
             const att = b.guesses.length;
+            sumAtt += att;
             if (att < minAttempts) minAttempts = att;
             const noHintBonus = (b.unlockedHints?.length || 0) === 0 ? 15 : 0;
             const speedBonus = (this.state.mode === 'speed' && rank === 0) ? 25 : (b.timeMs < 45000 ? 10 : 0);
+            const secStr = (b.timeMs / 1000).toFixed(1) + 's';
 
             if (sid.startsWith('team_')) {
               const tIdx = sid === 'team_0' ? 0 : 1;
               const pts = Math.max(15, 100 - 10 * att + noHintBonus + speedBonus);
-              this.state.players.filter(p => p.team === tIdx).forEach(p => {
+              // Keeper does not score as a guesser on their own word!
+              this.state.players.filter(p => p.team === tIdx && p.id !== keeper.id).forEach(p => {
                 p.score += pts;
                 p.streak += 1;
                 events.push(`${p.avatar} ${p.name} (+${pts} ${ptsUnit})`);
@@ -3578,16 +3789,16 @@
               const streakBonus = p.streak >= 2 ? p.streak * 10 : 0;
               const pts = Math.max(15, 100 - 10 * att + noHintBonus + speedBonus + streakBonus);
               p.score += pts;
-              events.push(`${p.avatar} ${p.name}: +${pts} ${ptsUnit} (${att} ${this.state.lang === 'uz' ? 'urinish' : (att === 1 ? 'attempt' : 'attempts')}${streakBonus ? `, 🔥×${p.streak}` : ''})`);
+              const attWord = this.state.lang === 'uz' ? 'urinish' : (this.state.lang === 'ru' ? 'поп.' : (att === 1 ? 'attempt' : 'attempts'));
+              events.push(`${p.avatar} ${p.name}: +${pts} ${ptsUnit} (${att} ${attWord}, ${secStr}${streakBonus ? `, 🔥×${p.streak}` : ''})`);
 
-              this.career.wins += 1;
-              this.career.totalAttemptsOnWins += att;
               if (att <= 2) this.unlockAchievement('sniper');
               if ((b.unlockedHints?.length || 0) === 0) this.unlockAchievement('mastermind');
               if (this.career.wins >= 5) this.unlockAchievement('vault_breaker');
               if (p.streak >= 3) this.unlockAchievement('streak3');
             }
           });
+          this.career.totalAttemptsOnWins += Math.round(sumAtt / Math.max(1, solvers.length));
 
           m.activeGuesserOrder.filter(id => !m.boards[id].solved).forEach(fid => {
             const fp = this.state.players.find(x => x.id === fid);
@@ -3647,6 +3858,7 @@
       },
 
       renderResultScreen(cracked, secret, events, elimMsg, keeperOverride, primaryWinnerId) {
+        this.lastResultContext = { cracked, secret, events, elimMsg, keeperOverride, primaryWinnerId };
         document.getElementById('result-emoji').textContent = cracked ? '🔓🏆' : (keeperOverride ? '🔑' : '💀🔐');
         document.getElementById('result-title').textContent = cracked ? this.t('crackedTitle') : (keeperOverride ? this.t('overrideTitle') : this.t('unbrokenTitle'));
         document.getElementById('result-subtitle').textContent = elimMsg || (cracked ? this.t('crackedSub') : this.t('unbrokenSub'));
@@ -3659,6 +3871,20 @@
         ).join('');
 
         const m = this.state.match;
+        const d = this.getDict();
+        const hintsSum = document.getElementById('result-hints-summary');
+        if (hintsSum && m.vault?.hints) {
+          const h = m.vault.hints;
+          const tags = [
+            h.category ? (d.cats[h.category] || h.category) : '',
+            h.flag ? this.getCountryLabel(h.flag) : '',
+            h.position ? (d.positions[h.position] || h.position) : '',
+            h.club,
+            h.emoji,
+            h.custom
+          ].filter(Boolean);
+          hintsSum.innerHTML = tags.map(t => `<span class="hint-pill">${escHtml(t)}</span>`).join('');
+        }
         const winId = primaryWinnerId || m.activeGuesserOrder[0];
         const b0 = m.boards[winId];
         const p0 = winId?.startsWith('team_')
@@ -3737,7 +3963,18 @@
           `;
         }).join('');
 
-        document.getElementById('final-standings').innerHTML = sorted.map((p, idx) => `
+        let teamSummary = '';
+        if (this.state.mode === 'team') {
+          const t0 = this.state.players.filter(p => p.team === 0).reduce((s, p) => s + p.score, 0);
+          const t1 = this.state.players.filter(p => p.team === 1).reduce((s, p) => s + p.score, 0);
+          teamSummary = `
+            <div class="grid-2" style="margin-bottom:8px;">
+              <div class="score-row" style="border-color:var(--accent-1);"><span>🔷 ${this.t('teamCyan')}</span><strong>${t0} ${ptsUnit}</strong></div>
+              <div class="score-row" style="border-color:var(--accent-2);"><span>🟣 ${this.t('teamMagenta')}</span><strong>${t1} ${ptsUnit}</strong></div>
+            </div>
+          `;
+        }
+        document.getElementById('final-standings').innerHTML = teamSummary + sorted.map((p, idx) => `
           <div class="score-row">
             <div style="display:flex;align-items:center;gap:8px;">
               <strong>#${idx + 1}</strong>
@@ -3762,12 +3999,23 @@
         const peekLbl = this.t('peekLabel');
         const outBadge = this.t('outBadge');
         const sorted = [...this.state.players].sort((a, b) => b.score - a.score);
-        document.getElementById('scoreboard-list').innerHTML = sorted.map((p, i) => `
+        let teamBanner = '';
+        if (this.state.mode === 'team') {
+          const t0 = this.state.players.filter(p => p.team === 0).reduce((s, p) => s + p.score, 0);
+          const t1 = this.state.players.filter(p => p.team === 1).reduce((s, p) => s + p.score, 0);
+          teamBanner = `
+            <div class="grid-2" style="margin-bottom:6px;">
+              <div class="score-row" style="border-color:var(--accent-1);"><span>🔷 ${this.t('teamCyan')}</span><strong>${t0} ${ptsUnit}</strong></div>
+              <div class="score-row" style="border-color:var(--accent-2);"><span>🟣 ${this.t('teamMagenta')}</span><strong>${t1} ${ptsUnit}</strong></div>
+            </div>
+          `;
+        }
+        document.getElementById('scoreboard-list').innerHTML = teamBanner + sorted.map((p, i) => `
           <div class="score-row">
             <div style="display:flex;align-items:center;gap:8px;">
               <strong>#${i + 1}</strong>
               <div class="avatar-dot" style="background:${p.color}">${p.avatar}</div>
-              <span>${escHtml(p.name)}</span>
+              <span>${this.state.mode === 'team' ? (p.team === 0 ? '🔷 ' : '🟣 ') : ''}${escHtml(p.name)}</span>
               ${p.streak >= 2 ? `<span class="badge-tag">🔥 ${p.streak}</span>` : ''}
               ${p.peekAttempts > 0 ? `<span class="badge-tag">👀 ${p.peekAttempts} ${peekLbl}</span>` : ''}
               ${p.eliminated ? `<span class="badge-tag">${outBadge}</span>` : ''}
@@ -3780,7 +4028,7 @@
       renderStatsModal() {
         const d = this.getDict();
         const c = this.career;
-        const winRate = c.gamesPlayed ? Math.round((c.wins / c.gamesPlayed) * 100) : 0;
+        const winRate = c.gamesPlayed ? Math.min(100, Math.round((c.wins / c.gamesPlayed) * 100)) : 0;
         const avgAtt = c.wins ? (c.totalAttemptsOnWins / c.wins).toFixed(1) : '—';
         const favLetters = Object.entries(c.letterCounts).sort((a,b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).join(', ') || '—';
 
@@ -3816,10 +4064,14 @@
         this.channel = new BroadcastChannel('wordduel_room_' + code);
         this.channel.onmessage = (ev) => {
           if (ev.data?.type === 'SYNC_STATE' && ev.data.state) {
-            this.state = ev.data.state;
-            this.applyThemeAndSettings();
-            this.showScreen(this.state.screen);
-            this.toast(this.t('syncedToast', { code }));
+            this._suppressBroadcast = true;
+            try {
+              this.state = ev.data.state;
+              this.applyThemeAndSettings();
+              this.showScreen(this.state.screen);
+            } finally {
+              this._suppressBroadcast = false;
+            }
           }
         };
         document.getElementById('online-tab-status').textContent = this.t('onlineConnected', { code });
